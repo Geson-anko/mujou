@@ -101,12 +101,12 @@ def _is_commit_no_verify(tokens: list[str]) -> bool:
 
 
 def _emit(payload: dict[str, object]) -> None:
-    print(json.dumps(payload, ensure_ascii=False))
+    print(json.dumps(payload))
 
 
 def main() -> int:
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
         command = data["toolCall"]["args"]["CommandLine"]
         if not isinstance(command, str):
             _emit({"decision": "allow"})

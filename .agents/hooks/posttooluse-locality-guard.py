@@ -127,7 +127,7 @@ def _handle_pre_invocation(data: dict[str, object]) -> dict[str, object]:
 def main() -> int:
     output: dict[str, object] = {}
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
         if isinstance(data, dict):
             event = data.get("hookEventName")
             if event == "PostToolUse":
@@ -137,7 +137,7 @@ def main() -> int:
     except Exception:
         output = {}
 
-    print(json.dumps(output, ensure_ascii=False))
+    print(json.dumps(output))
     return 0
 
 

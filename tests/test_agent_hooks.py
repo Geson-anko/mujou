@@ -123,6 +123,25 @@ class TestPreToolUseGuardCommand:
         assert result.returncode == 0
         assert json.loads(result.stdout) == {"decision": "allow"}
 
+    def test_outputs_ascii_safe_json_under_cp1252(self):
+        result = run_hook(
+            "pretooluse-guard-command.py",
+            {
+                "hookEventName": "PreToolUse",
+                "toolCall": {
+                    "id": "call-1",
+                    "name": "run_command",
+                    "args": {"CommandLine": "pip install numpy"},
+                },
+            },
+            env={"PYTHONIOENCODING": "cp1252"},
+        )
+
+        assert result.returncode == 0
+        response = json.loads(result.stdout)
+        assert response["decision"] == "deny"
+        assert "uv add" in str(response["reason"])
+
 
 class TestLocalityGuard:
     @staticmethod
@@ -245,3 +264,33 @@ class TestLocalityGuard:
 
         assert result.returncode == 0
         assert json.loads(result.stdout) == {}
+
+    def test_outputs_ascii_safe_json_under_cp1252(self, tmp_path: Path):
+        project = tmp_path / "repo"
+        path = self.write_source(project, "src/mujou/train.py", "loss.backward()\n")
+        env = {**self.temp_env(tmp_path), "PYTHONIOENCODING": "cp1252"}
+
+        post = run_hook(
+            "posttooluse-locality-guard.py",
+            {
+                "hookEventName": "PostToolUse",
+                "conversationId": "conv-cp1252",
+                "workspacePaths": [str(project)],
+                "cwd": str(project),
+                "toolCall": {
+                    "id": "call-1",
+                    "name": "write_file",
+                    "args": {"Path": str(path)},
+                },
+            },
+            env=env,
+        )
+        pre = run_hook(
+            "posttooluse-locality-guard.py",
+            {"hookEventName": "PreInvocation", "conversationId": "conv-cp1252"},
+            env=env,
+        )
+
+        assert post.returncode == 0
+        assert pre.returncode == 0
+        assert "LOCALITY GUARD" in json.dumps(json.loads(pre.stdout))
