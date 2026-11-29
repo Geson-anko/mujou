@@ -646,7 +646,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -730,7 +730,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -825,7 +825,7 @@
   <a href="#chain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        鎖
+        チェーン
       
     </span>
   </a>
@@ -836,7 +836,7 @@
   <a href="#values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        値を決める
+        パラメータの設定
       
     </span>
   </a>
@@ -847,7 +847,7 @@
   <a href="#show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        見せて学ぶ
+        提示と学習
       
     </span>
   </a>
@@ -1696,7 +1696,7 @@
   <a href="#chain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        鎖
+        チェーン
       
     </span>
   </a>
@@ -1707,7 +1707,7 @@
   <a href="#values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        値を決める
+        パラメータの設定
       
     </span>
   </a>
@@ -1718,7 +1718,7 @@
   <a href="#show" class="md-nav__link">
     <span class="md-ellipsis">
       
-        見せて学ぶ
+        提示と学習
       
     </span>
   </a>
@@ -1757,9 +1757,9 @@
 
 
 <h1 id="-5-pc-alm-で学習する">🧠 5. PC-ALM で学習する<a class="headerlink" href="#-5-pc-alm-で学習する" title="Permanent link">&para;</a></h1>
-<p><a class="autorefs autorefs-internal" title="mujou.pc" href="../../api/pc/#mujou.pc"><code>mujou.pc</code></a> は PyTorch のモデルをノードに分け、PC-ALM（Augmented Lagrangian Predictive Coding、<a href="https://pub.sakana.ai/pc-alm/">https://pub.sakana.ai/pc-alm/</a>）で学ばせる。各ノードはモデルの一部を持ち、隣のノードとのメッセージだけから学ぶ。ここでは <code>pc.Chain</code> で回帰を学ばせる。前提は <a href="../4-learn-in-a-node/">4. ノードの中で学習する</a>。</p>
+<p><a class="autorefs autorefs-internal" title="mujou.pc" href="../../api/pc/#mujou.pc"><code>mujou.pc</code></a> は PyTorch のモデルをノードに分割し、PC-ALM（Augmented Lagrangian Predictive Coding、<a href="https://pub.sakana.ai/pc-alm/">https://pub.sakana.ai/pc-alm/</a>）で学習する。各ノードはモデルの一部を保持し、隣接ノードとのメッセージのみで学習する。ここでは <code>pc.Chain</code> を使って回帰を学習する。前提は <a href="../4-learn-in-a-node/">4. ノード内で学習する</a>。</p>
 <h2 id="program">プログラム<a class="headerlink" href="#program" title="Permanent link">&para;</a></h2>
-<p>32 サンプルずつのバッチのストリームから <span class="arithmatex">\(y = \sin(2 x_1)\cos(x_2)\)</span> を学び、学ぶ前の約 0.4 の損失が 0.01 未満に下がる。</p>
+<p>32 サンプルのバッチストリームから <span class="arithmatex">\(y = \sin(2 x_1)\cos(x_2)\)</span> を学習すると、学習前の損失は約 0.4 から 0.01 未満まで下がる。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/pc_regression.py
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>batch   1: loss 0.4157 (the mean of the last 1)
@@ -1767,7 +1767,7 @@
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>...
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>batch 300: loss 0.0043 (the mean of the last 50)
 </code></pre></div>
-<h2 id="chain">鎖<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
+<h2 id="chain">チェーン<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">SHOWN</span> <span class="o">=</span> <span class="mf">0.032</span>  <span class="c1"># seconds of the run's timer each batch is shown</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># tau.h sets how fast the credit settles (and the period of the nodes, h / 2),</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># and the weights learn once per batch, by SGD at the rate</span>
@@ -1790,20 +1790,20 @@
 </code></pre></div>
 <pre class="mermaid"><code>flowchart LR
     H1["ホスト"] --&gt;|"pc.msg.Sample"| I["input&lt;br/&gt;pc.Input"]
-    I --&gt;|"活動（前へ）"| L0["layer0&lt;br/&gt;pc.Layer&lt;br/&gt;Linear(2, 64) + Tanh"]
-    L0 --&gt;|"活動（前へ）"| L1["layer1&lt;br/&gt;pc.Layer&lt;br/&gt;Linear(64, 64) + Tanh"]
-    L1 --&gt;|"活動（前へ）"| O["output&lt;br/&gt;pc.Output&lt;br/&gt;Linear(64, 1) + 損失"]
+    I --&gt;|"活動（順方向）"| L0["layer0&lt;br/&gt;pc.Layer&lt;br/&gt;Linear(2, 64) + Tanh"]
+    L0 --&gt;|"活動（順方向）"| L1["layer1&lt;br/&gt;pc.Layer&lt;br/&gt;Linear(64, 64) + Tanh"]
+    L1 --&gt;|"活動（順方向）"| O["output&lt;br/&gt;pc.Output&lt;br/&gt;Linear(64, 1) + 損失"]
     O --&gt;|"pc.msg.Prediction"| H2["ホスト"]
-    O -.-&gt;|"g_in（勾配を後ろへ）"| L1
-    L1 -.-&gt;|"g_in（勾配を後ろへ）"| L0
-    L0 -.-&gt;|"g_in（勾配を後ろへ）"| I</code></pre>
-<p><a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> の <code>batch=B</code> は <code>x</code>・<code>y</code> の spec の先頭の shape で、<code>loss</code> にも同じ <code>B</code> を渡すとサンプルごとの損失（shape <code>(B,)</code>）を返す（<a href="../../topics/pc/#batch">バッチ</a>）。</p>
-<h2 id="values">値を決める<a class="headerlink" href="#values" title="Permanent link">&para;</a></h2>
+    O -.-&gt;|"g_in（勾配・逆方向）"| L1
+    L1 -.-&gt;|"g_in（勾配・逆方向）"| L0
+    L0 -.-&gt;|"g_in（勾配・逆方向）"| I</code></pre>
+<p><a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> の <code>batch=B</code> は <code>x</code>・<code>y</code> の spec 先頭の shape を表す。<code>loss</code> にも同じ <code>B</code> を渡すと、shape <code>(B,)</code> のサンプルごとの損失が返る（<a href="../../topics/pc/#batch">バッチ</a>）。</p>
+<h2 id="values">パラメータの設定<a class="headerlink" href="#values" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>値</th>
-<th>何を決めるか</th>
+<th>パラメータ</th>
+<th>役割</th>
 <th>この例</th>
 <th>決め方</th>
 </tr>
@@ -1811,53 +1811,33 @@
 <tbody>
 <tr>
 <td><code>tau</code></td>
-<td>活動 <code>h</code> と、双対変数 <code>lam</code>・ずれ <code>r</code> の動く速さ</td>
+<td>活動 <code>h</code>・双対変数 <code>lam</code>・ずれ <code>r</code> の更新速度</td>
 <td><code>pc.TimeConstants(h=4e-3, lam=2e-3, r=4e-3)</code></td>
 <td><a href="../../topics/pc/#choose-time-constants">時定数を決める</a></td>
 </tr>
 <tr>
 <td><code>optimizer</code></td>
-<td>重みの動く速さ</td>
-<td><code>pc.optim.SGD(tau=SHOWN / 0.3)</code>。1 バッチの学習率 Δt/τ = 0.3</td>
+<td>重みの更新速度</td>
+<td><code>pc.optim.SGD(tau=SHOWN / 0.3)</code>（1 バッチの学習率 Δt/τ = 0.3）</td>
 <td><a href="../../topics/pc/#optimizer">optimizer を選ぶ</a></td>
 </tr>
 <tr>
 <td><code>learn_interval</code></td>
-<td>見せている間のいつ学ぶか</td>
-<td><code>0.75 * SHOWN</code>。書き込みから 24 ms の後</td>
+<td>バッチ提示中の学習タイミング</td>
+<td><code>0.75 * SHOWN</code>（書き込みから 24 ms 後）</td>
 <td><a href="../../topics/pc/#choose-time-constants">時定数を決める</a></td>
 </tr>
 <tr>
-<td>見せる秒数（<code>seconds</code>）</td>
-<td>1 つのバッチを見せ続ける時間</td>
+<td>提示時間（<code>seconds</code>）</td>
+<td>1 バッチあたりの提示時間</td>
 <td><code>SHOWN = 0.032</code></td>
 <td><a href="../../topics/pc/#choose-time-constants">時定数を決める</a></td>
 </tr>
 </tbody>
 </table>
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 175" role="img" aria-label="1 つのバッチを見せる 32 ミリ秒の流れ。0 ミリ秒に書き込み、ノードは 2 ミリ秒ごとに更新し、最初の予測は学ぶ前に届き、24 ミリ秒の後の最初の更新で学び、32 ミリ秒で pc.show が返る">
-<line class="mujou-axis" x1="70" y1="140" x2="615" y2="140"/>
-<g class="mujou-tick-a"><line x1="80" y1="40" x2="80" y2="140"/><line x1="464" y1="40" x2="464" y2="140"/><line x1="592" y1="22" x2="592" y2="140"/></g>
-<text class="mujou-label" x="86" y="34">書き込み</text>
-<text class="mujou-label" x="464" y="34" text-anchor="middle">学ぶ</text>
-<text class="mujou-label" x="592" y="16" text-anchor="end">pc.show が返る</text>
-<text class="mujou-note" x="96" y="66">最初の予測が届く（まだ学んでいない）</text>
-<text class="mujou-note" x="10" y="99">各ノード</text>
-<line class="mujou-lane" x1="80" y1="95" x2="600" y2="95"/>
-<g class="mujou-tick-b"><line x1="112" y1="85" x2="112" y2="105"/><line x1="144" y1="85" x2="144" y2="105"/><line x1="176" y1="85" x2="176" y2="105"/><line x1="208" y1="85" x2="208" y2="105"/><line x1="240" y1="85" x2="240" y2="105"/><line x1="272" y1="85" x2="272" y2="105"/><line x1="304" y1="85" x2="304" y2="105"/><line x1="336" y1="85" x2="336" y2="105"/><line x1="368" y1="85" x2="368" y2="105"/><line x1="400" y1="85" x2="400" y2="105"/><line x1="432" y1="85" x2="432" y2="105"/><line x1="496" y1="85" x2="496" y2="105"/><line x1="528" y1="85" x2="528" y2="105"/><line x1="560" y1="85" x2="560" y2="105"/></g>
-<path class="mujou-brace" d="M 112 110 Q 112 116 118 116 L 138 116 Q 144 116 144 110"/>
-<text class="mujou-note" x="150" y="126">tau.period = 2 ms</text>
-<text class="mujou-note" x="80" y="156" text-anchor="middle">0</text>
-<text class="mujou-note" x="464" y="156" text-anchor="middle">24 ms</text>
-<text class="mujou-note" x="592" y="156" text-anchor="middle">32 ms</text>
-<text class="mujou-label" x="615" y="172" text-anchor="end">実行のタイマー →</text>
-</svg>
-<figcaption>この例で 1 つのバッチを見せる 32 ms（<code>SHOWN</code>）。ノードは書き込みから <code>learn_interval</code> = 24 ms が経った後の最初の更新で、1 回だけ学ぶ</figcaption>
-</figure>
-
-<p>重みはモジュールを作る時点（この例では実行の前にホストで <code>torch.manual_seed(0)</code>）で決まり、<code>mujou.pc</code> のノードは初期化し直さない。</p>
-<h2 id="show">見せて学ぶ<a class="headerlink" href="#show" title="Permanent link">&para;</a></h2>
+<p>この例では 1 バッチを 32 ms（<code>SHOWN</code>）提示するあいだに、各ノードが <code>tau.period</code> = 2 ms 周期で更新する。書き込みから <code>learn_interval</code> = 24 ms 経過後の最初の更新で各ノードが 1 回だけ学習し、32 ms で <code>pc.show</code> が返る（タイムラインは <a href="../../topics/pc/#choose-time-constants">時定数を決める</a> を参照）。</p>
+<p>重みはモジュール作成時（この例では実行前にホスト側で <code>torch.manual_seed(0)</code> を設定）に決まり、<code>mujou.pc</code> のノードが再初期化することはない。</p>
+<h2 id="show">提示と学習<a class="headerlink" href="#show" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">torch</span><span class="o">.</span><span class="n">set_num_threads</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">g</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">Generator</span><span class="p">()</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">every</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">)</span>  <span class="c1"># every sample has a target, and is new</span>
@@ -1879,8 +1859,8 @@
 <a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">lam</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()[</span><span class="s2">"nodes"</span><span class="p">][</span><span class="s2">"layer0"</span><span class="p">][</span><span class="s2">"state"</span><span class="p">][</span><span class="s2">"lam"</span><span class="p">]</span>
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the mean |lam| of layer0 (its credit) at the end: </span><span class="si">{</span><span class="n">lam</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="autorefs autorefs-internal" title="show" href="../../api/pc/#mujou.pc.show"><code>pc.show</code></a> はどのノードもそのバッチから学ぶ前の予測を返すので、例の損失はまだ見ていないデータへの損失になる。</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">学ぶ</label><label for="__tabbed_1_2">評価する</label></div>
+<p><a class="autorefs autorefs-internal" title="show" href="../../api/pc/#mujou.pc.show"><code>pc.show</code></a> はどのノードもそのバッチを学習する前の予測を返すため、この例の損失は未知データに対する損失になる。</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">学習</label><label for="__tabbed_1_2">評価</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">every</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">)</span>
@@ -1890,18 +1870,18 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">every</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">)</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">none</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">sample</span> <span class="o">=</span> <span class="n">pc</span><span class="o">.</span><span class="n">msg</span><span class="o">.</span><span class="n">Sample</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">none</span><span class="p">,</span> <span class="n">reset</span><span class="o">=</span><span class="n">every</span><span class="p">)</span>  <span class="c1"># 重みは動かない</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">sample</span> <span class="o">=</span> <span class="n">pc</span><span class="o">.</span><span class="n">msg</span><span class="o">.</span><span class="n">Sample</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="n">none</span><span class="p">,</span> <span class="n">reset</span><span class="o">=</span><span class="n">every</span><span class="p">)</span>  <span class="c1"># 重みは更新されない</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p><code>mask</code> を全部 False にすると、実行中の同じ鎖が学ばずに評価する。推論モードへの切り替えは無い。この例はバッチを毎回新しく引き、どのサンプルも前のサンプルに続かないので、<code>reset=every</code>（全部 True）でノードが前のバッチについて持っていた <code>r</code>・<code>lam</code> を 0 に戻させる（<a href="../../topics/pc/#reset">新しく始めるサンプル</a>）。</p>
-<p>例の最後の <code>run.state_dict()["nodes"]["layer0"]["state"]</code> のように、ノードの状態はパスで取り出せ、キーは <a class="autorefs autorefs-internal" title="Layer" href="../../api/pc/#mujou.pc.Layer"><code>pc.Layer</code></a> にある。</p>
+<p><code>mask</code> をすべて False にすると、実行中の同じチェーンが学習せずに評価を行う。推論モードへの切り替えはない。この例ではバッチを毎回新しく生成するため、前のサンプルから続くデータがない。<code>reset=every</code>（すべて True）を指定すると、各ノードが前バッチで保持していた <code>r</code> と <code>lam</code> を 0 にリセットする（<a href="../../topics/pc/#reset">新しく始めるサンプル</a>）。</p>
+<p>ノードの状態は、例の末尾の <code>run.state_dict()["nodes"]["layer0"]["state"]</code> のようにパスで取得でき、含まれるキーは <a class="autorefs autorefs-internal" title="Layer" href="../../api/pc/#mujou.pc.Layer"><code>pc.Layer</code></a> で確認できる。</p>
 <h2 id="次へ">次へ<a class="headerlink" href="#次へ" title="Permanent link">&para;</a></h2>
 <ul>
-<li>部品のつながりと、ノードが 1 回の更新で行うこと: <a href="../../topics/pc-concepts/">mujou.pc の仕組み</a></li>
-<li>値の決め方・落とし穴・自作のノード: <a href="../../topics/pc/">PC-ALM</a></li>
-<li>MNIST・CIFAR-10 で BP と比べる: <a href="../../topics/pc-benchmarks/">PC-ALM の実験</a></li>
+<li>各部品の接続と 1 回の更新におけるノードの処理: <a href="../../topics/pc-concepts/">mujou.pc の仕組み</a></li>
+<li>値の決め方・落とし穴・自作ノード: <a href="../../topics/pc/">PC-ALM</a></li>
+<li>MNIST・CIFAR-10 における BP との比較: <a href="../../topics/pc-benchmarks/">PC-ALM の実験</a></li>
 </ul>
 
 

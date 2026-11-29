@@ -1685,24 +1685,8 @@
 
 <h1 id="-examples">💡 Examples<a class="headerlink" href="#-examples" title="Permanent link">&para;</a></h1>
 <p>Every example lives in <code>examples/</code> of the repository, and the pages include it as it is, so the code shown is the code you can run.</p>
-<pre class="mermaid"><code>flowchart LR
-    subgraph T["Tutorial (1 → 6)"]
-        direction LR
-        q["quickstart.py"] --&gt; l["leaky.py"] --&gt; t["test_leaky.py"] --&gt; o["online_learning.py"] --&gt; p["pc_regression.py"] --&gt; s["save_and_restore.py"]
-    end
-    subgraph U["Topic: Update Rules"]
-        f["feedback_alignment.py"]
-    end
-    subgraph P["Topic: PC-ALM"]
-        m["pc_merge.py"]
-    end
-    subgraph B["Topic: PC-ALM Benchmarks"]
-        b["mnist/&lt;br&gt;cifar10/"]
-    end
-    o --&gt; f
-    p --&gt; m
-    p --&gt; b</code></pre>
 <h2 id="by-goal">By what you want to do<a class="headerlink" href="#by-goal" title="Permanent link">&para;</a></h2>
+<p>Examples are ordered along the tutorial (1–6), with related topic examples placed nearby.</p>
 <table>
 <thead>
 <tr>

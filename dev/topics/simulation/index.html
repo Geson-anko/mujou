@@ -1976,28 +1976,41 @@
 </tbody>
 </table>
 <h3 id="dt-across-steps">dt across steps<a class="headerlink" href="#dt-across-steps" title="Permanent link">&para;</a></h3>
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 170" role="img" aria-label="Three steps. net.a updates in each, with dt equal to h. net.b updates only in the third, with dt equal to 3h, the time since the start of the run">
-<line class="mujou-axis" x1="110" y1="150" x2="620" y2="150"/>
-<text class="mujou-note" x="130" y="166" text-anchor="middle">start</text>
-<text class="mujou-note" x="270" y="166" text-anchor="middle">h</text>
-<text class="mujou-note" x="410" y="166" text-anchor="middle">2h</text>
-<text class="mujou-note" x="550" y="166" text-anchor="middle">3h</text>
-<text class="mujou-label" x="10" y="54">net.a</text>
-<line class="mujou-lane" x1="110" y1="50" x2="620" y2="50"/>
-<g class="mujou-tick-a"><line x1="270" y1="38" x2="270" y2="62"/><line x1="410" y1="38" x2="410" y2="62"/><line x1="550" y1="38" x2="550" y2="62"/></g>
-<text class="mujou-note" x="200" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="340" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="480" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-label" x="10" y="114">net.b</text>
-<line class="mujou-lane" x1="110" y1="110" x2="620" y2="110"/>
-<g class="mujou-tick-b"><line x1="550" y1="98" x2="550" y2="122"/></g>
-<path class="mujou-brace" d="M 132 98 Q 132 90 140 90 L 540 90 Q 548 90 548 98"/>
-<text class="mujou-note" x="340" y="84" text-anchor="middle">dt = 3h (the time of the two steps it missed adds up)</text>
-</svg>
-<figcaption>Steps 1 and 2 are <code>step(h, net.a)</code>, step 3 is <code>step(h)</code>. Each vertical line is an update</figcaption>
-</figure>
-
+<p>The <code>dt</code> passed to a node is the time since its last update (or since the start of the run), so the time of skipped steps adds up.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Call</th>
+<th>Virtual time</th>
+<th><code>net.a</code> <code>dt</code></th>
+<th><code>net.b</code> <code>dt</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>step(h, net.a)</code></td>
+<td><code>h</code></td>
+<td><code>h</code></td>
+<td>— (skipped)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>step(h, net.a)</code></td>
+<td><code>2h</code></td>
+<td><code>h</code></td>
+<td>— (skipped)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>step(h)</code></td>
+<td><code>3h</code></td>
+<td><code>h</code></td>
+<td><code>3h</code> (includes the two missed steps)</td>
+</tr>
+</tbody>
+</table>
 <h2 id="determinism">Keeping it deterministic<a class="headerlink" href="#determinism" title="Permanent link">&para;</a></h2>
 <p>Keep these rules, and a <code>ManualRun</code> gives the same result, bit for bit, every time, whatever the number of workers and whichever thread runs which node (to keep torch's threads from competing for the cores with many workers, see <a href="../threads-and-devices/#process-settings">Settings of the whole process</a>).</p>
 <table>

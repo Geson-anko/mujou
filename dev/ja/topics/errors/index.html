@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1123,7 +1123,7 @@
   <a href="#stop" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1 つのノードの例外で全体が止まる
+        1 つのノードの例外で全体が停止する
       
     </span>
   </a>
@@ -1167,7 +1167,7 @@
   <a href="#state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        例外の後の状態
+        例外発生後の状態
       
     </span>
   </a>
@@ -1707,7 +1707,7 @@
   <a href="#stop" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1 つのノードの例外で全体が止まる
+        1 つのノードの例外で全体が停止する
       
     </span>
   </a>
@@ -1751,7 +1751,7 @@
   <a href="#state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        例外の後の状態
+        例外発生後の状態
       
     </span>
   </a>
@@ -1801,12 +1801,14 @@
 
 
 <h1 id="-例外と終了">🚨 例外と終了<a class="headerlink" href="#-例外と終了" title="Permanent link">&para;</a></h1>
-<h2 id="stop">1 つのノードの例外で全体が止まる<a class="headerlink" href="#stop" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TB
-    E["あるノードの hook が例外&lt;br/&gt;（on_update・on_start・state_dict などどれでも）"] --&gt; L["ログに出る"]
-    L --&gt; X["各ノードが実行中の hook を終えて止まり、on_exception()&lt;br/&gt;ほかのノードを待たない。例外を投げていないノードも"]
-    X --&gt;|"全ノードの on_exception() が戻ったら"| S["全ノードの on_stop()&lt;br/&gt;例外を投げたノードも"]
-    E --&gt; H["ホストが NetworkError を受け取る&lt;br/&gt;__cause__ は最初の例外"]</code></pre>
+<h2 id="stop">1 つのノードの例外で全体が停止する<a class="headerlink" href="#stop" title="Permanent link">&para;</a></h2>
+<p>ノードのいずれかの hook（<code>on_update</code>・<code>on_start</code>・<code>state_dict</code> などすべて）が例外を送出すると、実行全体が次の順序で停止する。</p>
+<ol>
+<li>例外をログに出力</li>
+<li>各ノードが実行中の hook を終えて停止し、他ノードを待たずに <code>on_exception()</code> を実行（例外を送出していないノードも対象）</li>
+<li>全ノードの <code>on_exception()</code> が戻った後、全ノードで <code>on_stop()</code> を実行（例外を送出したノードも含む）</li>
+</ol>
+<p>ホストには最初の例外を <code>__cause__</code> とする <a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../../api/run/#mujou.NetworkError"><code>NetworkError</code></a> が送出される。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">"""What happens when a node raises.</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="sd">The whole run stops: every node's ``on_exception``, then its ``on_stop``, is</span>
@@ -1890,21 +1892,21 @@
 <a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a>    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">__cause__</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">)</span>
 </code></pre></div>
 <details class="question">
-<summary>例外を投げたノードだけを止めないのはなぜ？</summary>
-<p>例外を投げたノードだけを止めると、隣のノードがその古い値を読み続け、気づかないうちに平衡から外れてしまう。</p>
+<summary>例外を送出したノードだけを停止しないのはなぜ？</summary>
+<p>例外を送出したノードだけを停止すると、隣接ノードが古い値を読み続け、気づかないうちに平衡から外れる。</p>
 </details>
 <h2 id="where">ホストが受け取る場所<a class="headerlink" href="#where" title="Permanent link">&para;</a></h2>
-<p>起動中（<code>on_start</code> など）の例外は <code>mujou.run</code> が、起動後の例外はホストが次に呼ぶ <a class="autorefs autorefs-internal" title="mujou.Run" href="../../api/run/#mujou.Run"><code>Run</code></a> のメソッドが <a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../../api/run/#mujou.NetworkError"><code>NetworkError</code></a> として送出する。そのため待つだけのホストは <code>run.timer.sleep</code> ではなく <code>run.join(timeout=...)</code> で待つ。</p>
+<p>実行開始時（<code>on_start</code> など）の例外は <code>mujou.run</code> から、開始後の例外はホストが次に呼び出す <a class="autorefs autorefs-internal" title="mujou.Run" href="../../api/run/#mujou.Run"><code>Run</code></a> メソッドから <a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../../api/run/#mujou.NetworkError"><code>NetworkError</code></a> として送出される。待機するだけのホストは <code>run.timer.sleep</code> ではなく <code>run.join(timeout=...)</code> で待つ。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">避ける</label><label for="__tabbed_1_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">run</span> <span class="o">=</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">run</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># ノードが例外を投げても気づかない</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">run</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># ノードが例外を送出しても検知できない</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">run</span> <span class="o">=</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">run</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># ノードの例外は NetworkError で届く（10 秒で止まらなければ TimeoutError）</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">run</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># ノードの例外は NetworkError として届く（10 秒で停止しなければ TimeoutError）</span>
 </code></pre></div>
 </div>
 </div>
@@ -1914,43 +1916,34 @@
 <thead>
 <tr>
 <th>hook</th>
-<th>書くこと</th>
+<th>実装する処理</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a class="autorefs autorefs-internal" title="on_exception" href="../../api/node-and-ports/#mujou.Node.on_exception"><code>on_exception()</code></a></td>
-<td>アクチュエータの安全停止など、異常終了に固有の処理</td>
+<td>アクチュエータの安全停止など異常終了時の固有処理</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="on_stop" href="../../api/node-and-ports/#mujou.Node.on_stop"><code>on_stop()</code></a></td>
-<td>I/O などの資源の解放。毎回の終了で呼ばれる</td>
+<td>I/O などのリソース解放（すべての終了時に実行）</td>
 </tr>
 </tbody>
 </table>
-<p><code>on_exception</code> は引数を取らないため、ノードは止まった原因を知らず、原因に応じた対処はホストが <code>NetworkError</code> の <code>__cause__</code> を見て行う。ノードの中で例外に対処するなら、その hook の中で <code>try</code> で捕まえる（捕まえた例外は実行を止めない）。</p>
+<p><code>on_exception</code> は引数を取らないため、ノード側では停止原因を判別できない。原因に応じた対処はホストが <code>NetworkError</code> の <code>__cause__</code> を参照して行う。ノード内で例外に対処するには、対象の hook 内で <code>try</code> により捕捉する（捕捉した例外は実行を停止しない）。</p>
 <h2 id="logging">ログ<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h2>
-<p>ノードの例外は traceback 付きでログに出る（logger の名前とレベルは <a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../../api/run/#mujou.NetworkError"><code>NetworkError</code></a>）。出力先は Python の logging で変えられる。<a href="#stop">上のプログラム</a> は <code>logging.basicConfig</code> の行で標準出力に変えている（設定しなければ標準エラー出力）。</p>
-<h2 id="state">例外の後の状態<a class="headerlink" href="#state" title="Permanent link">&para;</a></h2>
-<p>例外で終了した実行の状態は残らないので、残したい状態は実行中に（長い実行では定期的に）取得し、もう一度走らせるには新しいインスタンスを作る。</p>
+<p>ノードの例外は traceback 付きでログに出力される（logger 名とレベルは <a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../../api/run/#mujou.NetworkError"><code>NetworkError</code></a> を参照）。出力先は Python の <code>logging</code> で変更できる。<a href="#stop">上記のプログラム</a> では <code>logging.basicConfig</code> の行で標準出力に出力している（未設定時は標準エラー出力）。</p>
+<h2 id="state">例外発生後の状態<a class="headerlink" href="#state" title="Permanent link">&para;</a></h2>
+<p>例外で終了した実行の状態は保持されない。保存したい状態は実行中（長時間の実行では定期的）に取得し、再実行するには新しいインスタンスを作成する。</p>
 <h2 id="timeouts">タイムアウト<a class="headerlink" href="#timeouts" title="Permanent link">&para;</a></h2>
-<p>待つ呼び出しの <code>timeout</code> がどの秒で数えるかは <a href="../time/#units">時間の単位</a> の表にある。</p>
+<p>待機を伴う呼び出しの <code>timeout</code> がどの秒を基準に計測されるかは <a href="../time/#units">時間の単位</a> の表で確認できる。</p>
 <div class="admonition warning">
 <p class="admonition-title">長い <code>on_update</code> は一時停止を遅らせる</p>
-<p>1 回の <code>on_update</code> が長いノード（重い BP など）は、状態の取得のための一時停止をいつも遅らせる（各ノードは実行中の <code>on_update</code> を終えてから止まるため）。</p>
+<p>1 回の <code>on_update</code> に時間がかかるノード（重い BP など）があると、各ノードが実行中の <code>on_update</code> を完了してから停止するため、状態取得のための一時停止が毎回遅れる。</p>
 </div>
 <h2 id="exit">インタプリタの終了<a class="headerlink" href="#exit" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>sequenceDiagram
-    participant I as インタプリタ
-    participant T as ほかの daemon でないスレッド
-    participant M as mujou
-    participant N as 全ノード
-    I-&gt;&gt;T: 終わるのを待つ
-    Note over T: subscribe を回しているスレッドは&lt;br/&gt;実行が終わるまで終わらない
-    I-&gt;&gt;M: 実行を終了させる
-    M-&gt;&gt;N: on_stop()
-    N--&gt;&gt;M: 全ノードの on_stop が戻る
-    M--&gt;&gt;I: 終了</code></pre>
+<p>インタプリタの終了時、Python はまず他の非 daemon スレッドの終了を待つ。それらが終了した後、mujou が実行を終了させ、全ノードの <code>on_stop()</code> が完了してからインタプリタが終了する。</p>
+<p>なお、<code>subscribe</code> を反復処理する非 daemon スレッドはその実行が完了するまで終了しない。</p>
 
 
 

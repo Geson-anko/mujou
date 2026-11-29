@@ -1847,12 +1847,32 @@
 <h1 id="-time">⏱️ Time<a class="headerlink" href="#-time" title="Permanent link">&para;</a></h1>
 <p>Each run has one time axis: every node's <code>dt</code>, every message's time and every pause are on the run's timer (why nodes update by <code>dt</code> is in <a href="../../concepts/#time">Time in How Mujou Works</a>).</p>
 <h2 id="timers">The timers<a class="headerlink" href="#timers" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TD
-    Q{"How is it run?"}
-    Q -- "mujou.run(net)" --&gt; G["global_timer&lt;br/&gt;shared with other runs"]
-    Q -- "mujou.run(net, timer=Timer())" --&gt; O["The Timer passed&lt;br/&gt;for that run only"]
-    Q -- "mujou.run(net, state=tree)" --&gt; R["A new Timer&lt;br/&gt;starting at the tree's time"]
-    Q -- "mujou.run_manually(net)" --&gt; V["VirtualTimer&lt;br/&gt;moves only when advanced"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>How it is run</th>
+<th>Timer used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mujou.run(net)</code></td>
+<td><code>global_timer</code> (shared with other runs)</td>
+</tr>
+<tr>
+<td><code>mujou.run(net, timer=Timer())</code></td>
+<td>The <code>Timer</code> passed (for that run only)</td>
+</tr>
+<tr>
+<td><code>mujou.run(net, state=tree)</code></td>
+<td>A new <code>Timer</code> (starting at the tree's time)</td>
+</tr>
+<tr>
+<td><code>mujou.run_manually(net)</code></td>
+<td><code>VirtualTimer</code> (moves only when advanced)</td>
+</tr>
+</tbody>
+</table>
 <p>The timer types (Timer, VirtualTimer, ReadOnlyTimer, Timestamp, global_timer) are in <a class="autorefs autorefs-internal" title="mujou.time" href="../../api/time/#mujou.time"><code>mujou.time</code></a>.</p>
 <h3 id="host-and-node">What the host and a node can do<a class="headerlink" href="#host-and-node" title="Permanent link">&para;</a></h3>
 <table>
@@ -2035,12 +2055,7 @@ Your pause and the pause for taking the state (<a href="../../tutorial/6-save-an
 </div>
 </div>
 <h2 id="restored-timer">The timer of a resumed run<a class="headerlink" href="#restored-timer" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    G["a and b on global_timer&lt;br/&gt;states taken at time T"] --&gt; TA["tree_a (time T)"]
-    G --&gt; TB2["tree_b (time T)"]
-    TA --&gt;|"mujou.run(a2, state=tree_a)"| RA["A new Timer&lt;br/&gt;moving on from T"]
-    TB2 --&gt;|"mujou.run(b2, state=tree_b)"| RB["Another new Timer&lt;br/&gt;moving on from T"]
-    RA -.-|"drift apart; pausing one does not pause the other"| RB</code></pre>
+<p>Even when two runs are resumed from states taken at the same time T, each <code>mujou.run(..., state=...)</code> creates its own new <code>Timer</code> moving on from T. The two timers drift apart, and pausing one does not pause the other.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># A run restored from one of them goes on from T on a timer of its own: the</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># global timer does not go back.</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">saved</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>

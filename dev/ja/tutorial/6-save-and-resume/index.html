@@ -646,7 +646,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -730,7 +730,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -853,7 +853,7 @@
   <a href="#pause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        取得する間の一時停止
+        状態取得時の一時停止
       
     </span>
   </a>
@@ -864,7 +864,7 @@
   <a href="#restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        再開するときの注意
+        再開時の注意点
       
     </span>
   </a>
@@ -875,19 +875,19 @@
   <a href="#custom-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        自分の値を状態に入れる
+        独自の値を状態に含める
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="自分の値を状態に入れる">
+    <nav class="md-nav" aria-label="独自の値を状態に含める">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#override" class="md-nav__link">
     <span class="md-ellipsis">
       
-        state_dict と load_state_dict を override する
+        state_dict と load_state_dict をオーバーライドする
       
     </span>
   </a>
@@ -1724,7 +1724,7 @@
   <a href="#pause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        取得する間の一時停止
+        状態取得時の一時停止
       
     </span>
   </a>
@@ -1735,7 +1735,7 @@
   <a href="#restore" class="md-nav__link">
     <span class="md-ellipsis">
       
-        再開するときの注意
+        再開時の注意点
       
     </span>
   </a>
@@ -1746,19 +1746,19 @@
   <a href="#custom-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        自分の値を状態に入れる
+        独自の値を状態に含める
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="自分の値を状態に入れる">
+    <nav class="md-nav" aria-label="独自の値を状態に含める">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#override" class="md-nav__link">
     <span class="md-ellipsis">
       
-        state_dict と load_state_dict を override する
+        state_dict と load_state_dict をオーバーライドする
       
     </span>
   </a>
@@ -1813,13 +1813,9 @@
 
 
 <h1 id="-6-保存と再開">💾 6. 保存と再開<a class="headerlink" href="#-6-保存と再開" title="Permanent link">&para;</a></h1>
-<p>実行の状態を取得してファイルに保存し、同じ構成の新しいインスタンスで続きから再開する。</p>
+<p>実行の状態を取得してファイルに保存し、同じネットワークの新しいインスタンスでその状態から再開する。</p>
 <h2 id="steps">手順<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    A["Run&lt;br/&gt;（実行中、または正常に終了した後）"] --&gt;|"run.state_dict()"| T["状態の木&lt;br/&gt;（CPU の上の素の dict）"]
-    T --&gt;|"torch.save"| F[("ファイル")]
-    F --&gt;|"torch.load"| T2["状態の木"]
-    T2 --&gt;|"mujou.run(新しいインスタンス, state=tree)"| B["続きから走る Run"]</code></pre>
+<p>実行中または正常終了後の <code>Run</code> から <code>run.state_dict()</code> で状態ツリー（CPU 上の通常の <code>dict</code>）を取得し、<code>torch.save</code>・<code>torch.load</code> で保存・読み込みして、新しいインスタンスの <code>mujou.run(..., state=tree)</code> に渡す。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">"""Save the state of a run, and restore it in a new run that goes on from there.</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="sd">A node collects its state by itself: every attribute that holds a</span>
@@ -1903,80 +1899,98 @@
 <a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a><span class="c1"># The module was restored too: the new instance had other random weights.</span>
 <a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a><span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">equal</span><span class="p">(</span><span class="n">after</span><span class="p">[</span><span class="s2">"readout"</span><span class="p">][</span><span class="s2">"weight"</span><span class="p">],</span> <span class="n">saved</span><span class="p">[</span><span class="s2">"readout"</span><span class="p">][</span><span class="s2">"weight"</span><span class="p">])</span>
 </code></pre></div>
-<p>木の形は <a class="autorefs autorefs-internal" title="state_dict" href="../../api/run/#mujou.Run.state_dict"><code>Run.state_dict</code></a> にある。ネットワークは 1 回だけ走るため、木を取ったインスタンスでは再開できない。同じ構成の新しいインスタンスを作る（<a href="../../concepts/#rules">ノードが守る規則</a>）。</p>
-<h2 id="pause">取得する間の一時停止<a class="headerlink" href="#pause" title="Permanent link">&para;</a></h2>
+<p>ツリーの構造は <a class="autorefs autorefs-internal" title="state_dict" href="../../api/run/#mujou.Run.state_dict"><code>Run.state_dict</code></a> に記載されている。ネットワークは 1 回しか実行できないため、状態を取得したインスタンスでは再開できない。同じネットワークの新しいインスタンスを作成する（<a href="../../concepts/#rules">ノードが守る規則</a>）。</p>
+<h2 id="pause">状態取得時の一時停止<a class="headerlink" href="#pause" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>sequenceDiagram
     participant H as ホスト
-    participant R as 実行
+    participant R as Run
     participant N as 各ノード
     H-&gt;&gt;R: run.state_dict()
-    R-&gt;&gt;N: 一時停止を求める（タイマーも止まる）
-    N-&gt;&gt;N: いまの on_update を最後まで終える
+    R-&gt;&gt;N: 一時停止を要求（タイマーも停止）
+    N-&gt;&gt;N: 実行中の on_update を完了
     N-&gt;&gt;N: on_pause()
-    R-&gt;&gt;R: 全ノードの状態を複製する（どれも同じ時刻）
+    R-&gt;&gt;R: 全ノードの状態を同時刻でコピー
     N-&gt;&gt;N: on_resume()
-    R--&gt;&gt;H: 状態の木
-    Note over N: 止まっていた時間は以後の dt に入らない</code></pre>
-<p>止まっている間の I/O は <a class="autorefs autorefs-internal" title="on_pause" href="../../api/node-and-ports/#mujou.Node.on_pause"><code>on_pause</code></a> と <code>on_resume</code> で止められる。例外で終わった実行からは状態を取れない。長い実行は実行中に定期的に取る（<a href="../../topics/errors/#state">例外の後の状態</a>）。</p>
-<h2 id="restore">再開するときの注意<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
+    R--&gt;&gt;H: 状態ツリー
+    Note over N: 停止中の時間は以降の dt に含まれない</code></pre>
+<p>停止中の I/O は <a class="autorefs autorefs-internal" title="on_pause" href="../../api/node-and-ports/#mujou.Node.on_pause"><code>on_pause</code></a> と <code>on_resume</code> で中断できる。例外で終了した実行からは状態を取得できないため、長時間の実行では定期的に取得する（<a href="../../topics/errors/#state">例外の後の状態</a>）。</p>
+<h2 id="restore">再開時の注意点<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>気をつけるもの</th>
-<th>再開した実行では</th>
-<th>詳しく</th>
+<th>項目</th>
+<th>再開した実行での扱い</th>
+<th>詳細</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>タイマー</td>
-<td>木の時刻から始まる専用のタイマーで走る</td>
+<td>ツリーの時刻から始まる専用タイマーで動作</td>
 <td><a href="../../topics/time/#restored-timer">再開した実行のタイマー</a></td>
 </tr>
 <tr>
 <td>ネットワークと状態</td>
-<td>木を取ったものと同じパス・Port・接続、同じ状態のキーと shape にする</td>
+<td>保存元と同じパス・Port・接続、同じ状態のキーと shape が必要</td>
 <td><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> の <code>state</code></td>
 </tr>
 <tr>
 <td>入力</td>
-<td><code>inputs</code> は状態の後に書かれ、木の値を置き換える</td>
+<td><code>inputs</code> は状態の後に書き込まれ、ツリーの値を上書き</td>
 <td><code>mujou.run</code> の <code>inputs</code></td>
 </tr>
 </tbody>
 </table>
 <div class="admonition warning">
-<p class="admonition-title">属性名を変えるとパスが変わる</p>
-<p>ノードのパスは属性名から作られるため、属性名を変えると変える前の木では再開できない。</p>
+<p class="admonition-title">属性名の変更でパスが変わる</p>
+<p>ノードのパスは属性名から決まるため、属性名を変更すると変更前に保存したツリーでは再開できない。</p>
 </div>
-<h2 id="custom-state">自分の値を状態に入れる<a class="headerlink" href="#custom-state" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TD
-    A["ノードの属性の値"] --&gt; Q1{"テンソル、または mujou.Stateful&lt;br/&gt;（nn.Module を含む）？"}
-    Q1 -- はい --&gt; S["自動で入る&lt;br/&gt;（self.generator の状態も）"]
-    Q1 -- いいえ --&gt; Q2{"実行中に変わる？"}
-    Q2 -- いいえ --&gt; C["設定。状態に入らない"]
-    Q2 -- はい --&gt; Q3{"既定の torch.load が読める型？"}
-    Q3 -- はい --&gt; R["register_state で登録する"]
-    Q3 -- "いいえ（deque など）" --&gt; O["state_dict と load_state_dict を override する"]</code></pre>
-<p>自作クラスは <code>state_dict</code> と <code>load_state_dict</code> を持つだけでは状態に入らず、<a class="autorefs autorefs-internal" title="mujou.Stateful" href="../../api/node-and-ports/#mujou.Stateful"><code>Stateful</code></a> を継承する（素の値の登録規則は <a class="autorefs autorefs-internal" title="register_state" href="../../api/node-and-ports/#mujou.Node.register_state"><code>register_state</code></a>）。</p>
+<h2 id="custom-state">独自の値を状態に含める<a class="headerlink" href="#custom-state" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>属性の種類</th>
+<th>扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>テンソルまたは <code>mujou.Stateful</code>（<code>nn.Module</code> を含む）</td>
+<td>自動で状態に含まれる（<code>self.generator</code> の状態も対象）</td>
+</tr>
+<tr>
+<td>実行中に変化しない設定値</td>
+<td>状態に含まれない</td>
+</tr>
+<tr>
+<td>実行中に変化し、既定の <code>torch.load</code> で読み込める型</td>
+<td><code>register_state</code> で登録</td>
+</tr>
+<tr>
+<td>実行中に変化し、既定の <code>torch.load</code> で読み込めない型（<code>deque</code> など）</td>
+<td><code>state_dict</code> と <code>load_state_dict</code> をオーバーライド</td>
+</tr>
+</tbody>
+</table>
+<p>自作クラスは <code>state_dict</code> と <code>load_state_dict</code> を定義しただけでは状態に含まれないため、<a class="autorefs autorefs-internal" title="mujou.Stateful" href="../../api/node-and-ports/#mujou.Stateful"><code>Stateful</code></a> を継承する（通常の値の登録規則は <a class="autorefs autorefs-internal" title="register_state" href="../../api/node-and-ports/#mujou.Node.register_state"><code>register_state</code></a> を参照）。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">避ける</label><label for="__tabbed_1_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>  <span class="c1"># 同じ名前のメソッドを持つだけでは状態に入らない</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>  <span class="c1"># 同名メソッドを定義するだけでは状態に含まれない</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">state_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span> <span class="o">...</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">(</span><span class="n">mujou</span><span class="o">.</span><span class="n">Stateful</span><span class="p">):</span>  <span class="c1"># 継承すれば属性にしたとき自動で入る</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">(</span><span class="n">mujou</span><span class="o">.</span><span class="n">Stateful</span><span class="p">):</span>  <span class="c1"># 継承すれば属性にしたとき自動で状態に含まれる</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">state_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span> <span class="o">...</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span> <span class="o">...</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<h3 id="override">state_dict と load_state_dict を override する<a class="headerlink" href="#override" title="Permanent link">&para;</a></h3>
-<p><code>state_dict</code> は <code>super().state_dict()</code> に自分のキーを足して返し、<code>load_state_dict</code> は自分のキーを除いた残りを <code>super().load_state_dict</code> に渡して、木のテンソルは clone して持つ。</p>
+<h3 id="override">state_dict と load_state_dict をオーバーライドする<a class="headerlink" href="#override" title="Permanent link">&para;</a></h3>
+<p><code>state_dict</code> は <code>super().state_dict()</code> に独自のキーを追加して返す。<code>load_state_dict</code> はそれらのキーを除いた状態を <code>super().load_state_dict</code> へ渡し、ツリーのテンソルは <code>clone</code> で複製して保持する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">override</span>
@@ -1999,35 +2013,35 @@
 <a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>
 <a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="nd">@override</span>
 <a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">load_state_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">recent</span> <span class="o">=</span> <span class="n">deque</span><span class="p">((</span><span class="n">x</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">state</span><span class="p">[</span><span class="s2">"recent"</span><span class="p">]),</span> <span class="n">maxlen</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 木の値は写して持つ</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">recent</span> <span class="o">=</span> <span class="n">deque</span><span class="p">((</span><span class="n">x</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">state</span><span class="p">[</span><span class="s2">"recent"</span><span class="p">]),</span> <span class="n">maxlen</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># ツリーの値は複製して保持</span>
 <a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">state</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"recent"</span><span class="p">})</span>
 </code></pre></div>
 <h2 id="files">ファイル<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>読み方</th>
-<th>読めるもの</th>
-<th>注意</th>
+<th>読み込み方法</th>
+<th>読み込める対象</th>
+<th>注意点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>torch.load(f)</code>（既定の <code>weights_only=True</code>）</td>
-<td>テンソル・数値・文字列・dict・list・tuple からなる木</td>
-<td>自作クラスの値（<code>register_state</code> や override で入れたもの）が入った木は読めない</td>
+<td>テンソル・数値・文字列・dict・list・tuple で構成されたツリー</td>
+<td>自作クラスのオブジェクト（<code>register_state</code> やオーバーライドで追加した値）を含むツリーは読み込み不可</td>
 </tr>
 <tr>
 <td><code>torch.load(f, weights_only=False)</code>・<code>pickle.load</code></td>
-<td>自作クラスの値も</td>
-<td>ファイルの中のコードを実行できる。信頼できないファイルを読まない</td>
+<td>自作クラスのオブジェクトも読み込み可能</td>
+<td>ファイル内のコードが実行される可能性があるため、信頼できないファイルは読み込まない</td>
 </tr>
 </tbody>
 </table>
 <h2 id="次へ">次へ<a class="headerlink" href="#次へ" title="Permanent link">&para;</a></h2>
 <ul>
-<li>1 つのタイマーで走る複数の実行の状態を同じ時刻で取る: <a href="../../topics/time/#multi-run-state">時間</a></li>
-<li>各部分の詳細はトピックへ。まずは <a href="../../topics/ports/">Port と Channel</a></li>
+<li>1 つのタイマーで動作する複数実行の状態を同時刻で取得: <a href="../../topics/time/#multi-run-state">時間</a></li>
+<li>各項目の詳細はトピックへ。まずは <a href="../../topics/ports/">Port と Channel</a></li>
 </ul>
 
 

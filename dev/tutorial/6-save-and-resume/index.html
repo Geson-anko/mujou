@@ -1813,11 +1813,7 @@
 <h1 id="-6-save-and-resume">💾 6. Save and Resume<a class="headerlink" href="#-6-save-and-resume" title="Permanent link">&para;</a></h1>
 <p>This page takes the state of a run, saves it to a file, and resumes from it in a new instance of the same network.</p>
 <h2 id="steps">The steps<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    A["Run&lt;br/&gt;(running, or ended normally)"] --&gt;|"run.state_dict()"| T["State tree&lt;br/&gt;(a plain dict on the CPU)"]
-    T --&gt;|"torch.save"| F[("File")]
-    F --&gt;|"torch.load"| T2["State tree"]
-    T2 --&gt;|"mujou.run(new instance, state=tree)"| B["Run that continues"]</code></pre>
+<p>Take the state tree (a plain <code>dict</code> on the CPU) with <code>run.state_dict()</code> while a run is going or after it ends normally, save and load it with <code>torch.save</code> and <code>torch.load</code>, and pass it to <code>mujou.run(..., state=tree)</code> with a new instance.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">"""Save the state of a run, and restore it in a new run that goes on from there.</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="sd">A node collects its state by itself: every attribute that holds a</span>
@@ -1948,14 +1944,32 @@
 <p>The paths of the nodes come from the attribute names, so a tree saved before a rename no longer resumes.</p>
 </div>
 <h2 id="custom-state">Values of your own in the state<a class="headerlink" href="#custom-state" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TD
-    A["The value of a node's attribute"] --&gt; Q1{"A tensor, or a mujou.Stateful&lt;br/&gt;(including nn.Module)?"}
-    Q1 -- yes --&gt; S["In the state by itself&lt;br/&gt;(so is the state of self.generator)"]
-    Q1 -- no --&gt; Q2{"Changes while the node runs?"}
-    Q2 -- no --&gt; C["A setting; not in the state"]
-    Q2 -- yes --&gt; Q3{"A type the default torch.load reads?"}
-    Q3 -- yes --&gt; R["Register it with register_state"]
-    Q3 -- "no (a deque, ...)" --&gt; O["Override state_dict and load_state_dict"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Kind of attribute</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tensor or <code>mujou.Stateful</code> (including <code>nn.Module</code>)</td>
+<td>In the state by itself (so is the state of <code>self.generator</code>)</td>
+</tr>
+<tr>
+<td>Setting that does not change while the node runs</td>
+<td>Not in the state</td>
+</tr>
+<tr>
+<td>Value that changes and the default <code>torch.load</code> reads</td>
+<td>Register with <code>register_state</code></td>
+</tr>
+<tr>
+<td>Value that changes and the default <code>torch.load</code> cannot read (<code>deque</code>, ...)</td>
+<td>Override <code>state_dict</code> and <code>load_state_dict</code></td>
+</tr>
+</tbody>
+</table>
 <p>A class of your own does not enter the state just by having <code>state_dict</code> and <code>load_state_dict</code>; inherit <a class="autorefs autorefs-internal" title="mujou.Stateful" href="../../api/node-and-ports/#mujou.Stateful"><code>Stateful</code></a> (the rules for registering a plain value are in <a class="autorefs autorefs-internal" title="register_state" href="../../api/node-and-ports/#mujou.Node.register_state"><code>register_state</code></a>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Avoid</label><label for="__tabbed_1_2">Write</label></div>
 <div class="tabbed-content">

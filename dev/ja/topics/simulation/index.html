@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1067,7 +1067,7 @@
   <a href="#two-ways" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2 つの走らせ方
+        2 通りの実行方法
       
     </span>
   </a>
@@ -1101,7 +1101,7 @@
   <a href="#orders" class="md-nav__link">
     <span class="md-ellipsis">
       
-        順をそろえる
+        更新順序を合わせる
       
     </span>
   </a>
@@ -1128,7 +1128,7 @@
   <a href="#determinism" class="md-nav__link">
     <span class="md-ellipsis">
       
-        決定的に保つ
+        決定性を保つ
       
     </span>
   </a>
@@ -1139,7 +1139,7 @@
   <a href="#boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ステップの境界はシミュレーションだけのもの
+        ステップ境界はシミュレーション専用
       
     </span>
   </a>
@@ -1724,7 +1724,7 @@
   <a href="#two-ways" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2 つの走らせ方
+        2 通りの実行方法
       
     </span>
   </a>
@@ -1758,7 +1758,7 @@
   <a href="#orders" class="md-nav__link">
     <span class="md-ellipsis">
       
-        順をそろえる
+        更新順序を合わせる
       
     </span>
   </a>
@@ -1785,7 +1785,7 @@
   <a href="#determinism" class="md-nav__link">
     <span class="md-ellipsis">
       
-        決定的に保つ
+        決定性を保つ
       
     </span>
   </a>
@@ -1796,7 +1796,7 @@
   <a href="#boundaries" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ステップの境界はシミュレーションだけのもの
+        ステップ境界はシミュレーション専用
       
     </span>
   </a>
@@ -1835,7 +1835,7 @@
 
 
 <h1 id="-シミュレーション">🕹️ シミュレーション<a class="headerlink" href="#-シミュレーション" title="Permanent link">&para;</a></h1>
-<h2 id="two-ways">2 つの走らせ方<a class="headerlink" href="#two-ways" title="Permanent link">&para;</a></h2>
+<h2 id="two-ways">2 通りの実行方法<a class="headerlink" href="#two-ways" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1847,23 +1847,23 @@
 <tbody>
 <tr>
 <td>用途</td>
-<td>現実世界への配備（センサー、ロボット）</td>
-<td>環境のシミュレーション、実時間より速い学習、テスト</td>
+<td>実環境への配備（センサー、ロボット）</td>
+<td>環境シミュレーション、実時間より高速な学習、テスト</td>
 </tr>
 <tr>
 <td>時間</td>
-<td>実時間（既定は <code>global_timer</code>）。時計に合わせて待つ</td>
-<td>仮想時間。<code>step</code> でだけ進む <code>VirtualTimer</code>。待たずに計算能力いっぱい</td>
+<td>実時間（既定は <code>global_timer</code>）。実時刻に合わせて待機</td>
+<td>仮想時間（<code>step</code> でのみ進む <code>VirtualTimer</code>）。待機せず可能な限り高速に実行</td>
 </tr>
 <tr>
 <td>period</td>
 <td>各ノードが平均 <code>period</code> ごとに更新</td>
-<td>使わない。それを更新する <code>step</code> ごとに 1 回</td>
+<td>未使用。該当ノードを更新する <code>step</code> ごとに 1 回</td>
 </tr>
 <tr>
 <td>結果</td>
-<td>実行ごとに揺らぐ</td>
-<td>毎回ビット単位で同じ</td>
+<td>実行ごとに変動</td>
+<td>毎回ビット単位で一致</td>
 </tr>
 <tr>
 <td>戻り値</td>
@@ -1873,11 +1873,11 @@
 </tbody>
 </table>
 <details class="question">
-<summary><code>mujou.run</code> で時間の速さを大きくするのではだめ？</summary>
-<p><code>time_scale=10</code> の <code>Timer</code> は 10 倍速く進むが、ノードの更新は相変わらずマシンの都合で決まり、<code>dt</code> も結果も揺らぐ。マシンがどれだけ速くても、その倍率より速くはならない。<code>ManualRun</code> は前のステップが終わるまで時間を進めない。</p>
+<summary><code>mujou.run</code> で時間倍率を大きくするだけでは不十分か</summary>
+<p><code>time_scale=10</code> を指定した <code>Timer</code> は 10 倍速く進むが、ノードの更新タイミングは依然として実行環境に依存するため、<code>dt</code> も結果も変動する。また、マシンがどれほど高速でも設定した倍率以上には速くならない。<code>ManualRun</code> は前のステップが完了するまで時間を進めない。</p>
 </details>
 <h2 id="loop">シミュレーションのループ<a class="headerlink" href="#loop" title="Permanent link">&para;</a></h2>
-<p><a href="../../tutorial/2-node/#chain">ノードを書く</a> の <code>LeakyChain</code> に正弦波を入れ、仮想時間で 2 秒分を 1 ms 刻みで進める。1 回のループは <code>run.write</code> で次のステップの入力を書いてから <code>run.step(H)</code> を呼び、読むのはステップの間（ここでは最後のステップの後）。</p>
+<p><a href="../../tutorial/2-node/#chain">ノードを書く</a> の <code>LeakyChain</code> に正弦波を入力し、仮想時間で 2 秒分を 1 ms 刻みで進める。ループの各回では <code>run.write</code> で次のステップの入力を書き込んでから <code>run.step(H)</code> を呼び、読み取りはステップ間（ここでは最終ステップの後）に行う。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="sd">"""Feed a sine of 1 Hz to a new chain for ``seconds`` of virtual time and</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="sd">    return its last output."""</span>
@@ -1898,7 +1898,7 @@
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">assert</span> <span class="n">torch</span><span class="o">.</span><span class="n">equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">simulate</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
 <h2 id="steps">2 種類のステップ<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
-<p>更新の順が問題になるとき（a → b の順に更新するアルゴリズムと比べるときなど）以外は <code>step(dt)</code> を使う。どちらもタイマーを <code>dt</code> 進めてから更新し、規則の全体は <a class="autorefs autorefs-internal" title="step" href="../../api/run/#mujou.ManualRun.step"><code>ManualRun.step</code></a>。</p>
+<p>更新順序が問題になる場合（<code>a</code> の次に <code>b</code> を更新するアルゴリズムと比較する場合など）以外は <code>step(dt)</code> を使う。どちらも先にタイマーを <code>dt</code> 進めてから更新を実行する。仕様の詳細は <a class="autorefs autorefs-internal" title="step" href="../../api/run/#mujou.ManualRun.step"><code>ManualRun.step</code></a> を参照。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1"><code>run.step(h)</code>（Jacobi）</label><label for="__tabbed_1_2"><code>run.step(h, net.a, net.b)</code>（Gauss-Seidel）</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -1908,14 +1908,14 @@
     participant A as net.a
     participant B as net.b
     H-&gt;&gt;R: run.step(h)
-    R-&gt;&gt;R: 仮想のタイマーを h 進める
-    par ワーカーで並列に
+    R-&gt;&gt;R: 仮想タイマーを h 進める
+    par ワーカーで並列実行
         R-&gt;&gt;A: on_update(h)
     and
-        R-&gt;&gt;B: on_update(h)、ステップ開始時の a の値を読む
+        R-&gt;&gt;B: on_update(h)（ステップ開始時の a の値を読み取る）
     end
-    Note over A,B: a と b が送った値がここで見える
-    R--&gt;&gt;H: 戻る</code></pre>
+    Note over A,B: a と b が送信した値がここで参照可能に
+    R--&gt;&gt;H: 制御を戻す</code></pre>
 </div>
 <div class="tabbed-block">
 <pre class="mermaid"><code>sequenceDiagram
@@ -1924,16 +1924,16 @@
     participant A as net.a
     participant B as net.b
     H-&gt;&gt;R: run.step(h, net.a, net.b)
-    R-&gt;&gt;R: 仮想のタイマーを h 進める
+    R-&gt;&gt;R: 仮想タイマーを h 進める
     R-&gt;&gt;A: on_update(h)
-    A--&gt;&gt;B: send（すぐ見える）
-    R-&gt;&gt;B: on_update(h)、a の新しい値を読む
-    R--&gt;&gt;H: 戻る</code></pre>
+    A--&gt;&gt;B: send（即座に参照可能）
+    R-&gt;&gt;B: on_update(h)（a の新しい値を読み取る）
+    R--&gt;&gt;H: 制御を戻す</code></pre>
 </div>
 </div>
 </div>
-<h3 id="orders">順をそろえる<a class="headerlink" href="#orders" title="Permanent link">&para;</a></h3>
-<p>鎖 <code>u → a → b</code> を 3 通りで進めて比べる。全ノードを渡しても <code>step(dt)</code> と同じになるとは限らない。</p>
+<h3 id="orders">更新順序を合わせる<a class="headerlink" href="#orders" title="Permanent link">&para;</a></h3>
+<p>チェーン <code>u → a → b</code> を 3 通りの方法でステップ実行して比較する。全ノードを渡しても <code>step(dt)</code> と同じ結果になるとは限らない。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">output_after</span><span class="p">(</span><span class="n">steps</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""Step a new chain ``steps`` times with a constant input of 1 and return its</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="sd">    output. ``order`` is "at once", "a, b" or "b, a"."""</span>
@@ -1954,8 +1954,8 @@
 <table>
 <thead>
 <tr>
-<th>進め方</th>
-<th><code>b</code> が読む <code>a</code></th>
+<th>ステップ方法</th>
+<th><code>b</code> が読み取る <code>a</code></th>
 <th>結果</th>
 </tr>
 </thead>
@@ -1967,123 +1967,136 @@
 </tr>
 <tr>
 <td><code>step(h, net.b, net.a)</code></td>
-<td>古い <code>a</code>（<code>b</code> が先に更新するため）</td>
-<td><code>step(h)</code> と同じ</td>
+<td>古い <code>a</code>（<code>b</code> が先に更新されるため）</td>
+<td><code>step(h)</code> と一致</td>
 </tr>
 <tr>
 <td><code>step(h, net.a, net.b)</code></td>
-<td>このステップで送られた <code>a</code></td>
-<td>違う</td>
+<td>このステップで送信された <code>a</code></td>
+<td>異なる</td>
 </tr>
 </tbody>
 </table>
 <h3 id="dt-across-steps">ステップをまたぐ dt<a class="headerlink" href="#dt-across-steps" title="Permanent link">&para;</a></h3>
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 170" role="img" aria-label="3 回のステップ。net.a は毎回更新して dt は h。net.b は 3 回目だけ更新し、dt は実行の開始からの 3h">
-<line class="mujou-axis" x1="110" y1="150" x2="620" y2="150"/>
-<text class="mujou-note" x="130" y="166" text-anchor="middle">開始</text>
-<text class="mujou-note" x="270" y="166" text-anchor="middle">h</text>
-<text class="mujou-note" x="410" y="166" text-anchor="middle">2h</text>
-<text class="mujou-note" x="550" y="166" text-anchor="middle">3h</text>
-<text class="mujou-label" x="10" y="54">net.a</text>
-<line class="mujou-lane" x1="110" y1="50" x2="620" y2="50"/>
-<g class="mujou-tick-a"><line x1="270" y1="38" x2="270" y2="62"/><line x1="410" y1="38" x2="410" y2="62"/><line x1="550" y1="38" x2="550" y2="62"/></g>
-<text class="mujou-note" x="200" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="340" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="480" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-label" x="10" y="114">net.b</text>
-<line class="mujou-lane" x1="110" y1="110" x2="620" y2="110"/>
-<g class="mujou-tick-b"><line x1="550" y1="98" x2="550" y2="122"/></g>
-<path class="mujou-brace" d="M 132 98 Q 132 90 140 90 L 540 90 Q 548 90 548 98"/>
-<text class="mujou-note" x="340" y="84" text-anchor="middle">dt = 3h（外れた 2 回のステップの時間も足される）</text>
-</svg>
-<figcaption>1・2 回目は <code>step(h, net.a)</code>、3 回目は <code>step(h)</code>。縦の線が更新</figcaption>
-</figure>
-
-<h2 id="determinism">決定的に保つ<a class="headerlink" href="#determinism" title="Permanent link">&para;</a></h2>
-<p>次の規則を守れば <code>ManualRun</code> は毎回ビット単位で同じ結果になり、その結果はワーカーの数にもスレッドの割り当てにもよらない（ワーカーが多いときに torch のスレッドでコアを取り合わないための設定は <a href="../threads-and-devices/#process-settings">プロセス全体の設定</a>）。</p>
+<p>各ノードに渡る <code>dt</code> は、そのノードが前回更新されてから（未更新なら実行開始から）の経過時間であり、更新がスキップされたステップの時間も合算される。</p>
 <table>
 <thead>
 <tr>
-<th>規則</th>
+<th>ステップ</th>
+<th>呼び出し</th>
+<th>仮想時刻</th>
+<th><code>net.a</code> の <code>dt</code></th>
+<th><code>net.b</code> の <code>dt</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 回目</td>
+<td><code>step(h, net.a)</code></td>
+<td><code>h</code></td>
+<td><code>h</code></td>
+<td>—（スキップ）</td>
+</tr>
+<tr>
+<td>2 回目</td>
+<td><code>step(h, net.a)</code></td>
+<td><code>2h</code></td>
+<td><code>h</code></td>
+<td>—（スキップ）</td>
+</tr>
+<tr>
+<td>3 回目</td>
+<td><code>step(h)</code></td>
+<td><code>3h</code></td>
+<td><code>h</code></td>
+<td><code>3h</code>（スキップした 2 ステップ分を合算）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="determinism">決定性を保つ<a class="headerlink" href="#determinism" title="Permanent link">&para;</a></h2>
+<p>以下のルールを守ると <code>ManualRun</code> はワーカー数やスレッド割り当てに関係なく毎回ビット単位で同じ結果を返す（ワーカーが多い環境で torch スレッド間のコア競合を防ぐ設定は <a href="../threads-and-devices/#process-settings">プロセス全体の設定</a> を参照）。</p>
+<table>
+<thead>
+<tr>
+<th>ルール</th>
 <th>理由</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>乱数は <code>seed</code> を渡した <a class="autorefs autorefs-internal" title="generator
+<td>乱数は <code>seed</code> を指定した <a class="autorefs autorefs-internal" title="generator
 
 
   
       property
-  " href="../../api/node-and-ports/#mujou.Node.generator"><code>self.generator</code></a> から引く</td>
-<td>既定の乱数生成器は全ノードが共有し、引く順が毎回変わる（<a href="../threads-and-devices/#seed">seed と乱数</a>）</td>
+  " href="../../api/node-and-ports/#mujou.Node.generator"><code>self.generator</code></a> から生成する</td>
+<td>既定の乱数生成器は全ノードで共有され、消費順序が毎回変わる（<a href="../threads-and-devices/#seed">seed と乱数</a>）</td>
 </tr>
 <tr>
-<td>時間は <code>step</code> でだけ進め、<code>run.timer.advance</code> を呼ばない</td>
-<td>ノードが想定外の <code>dt</code> を見る</td>
+<td>時間は <code>step</code> でのみ進め、<code>run.timer.advance</code> を呼ばない</td>
+<td>ノードに想定外の <code>dt</code> が渡る</td>
 </tr>
 <tr>
-<td><code>write</code> はステップの間に呼ぶ</td>
-<td>ステップ中の書き込みは、そのステップで届くノードと次のステップで届くノードに分かれる</td>
+<td><code>write</code> はステップ間に呼ぶ</td>
+<td>ステップ中の書き込みは、現ステップで届くノードと次ステップで届くノードに分かれる</td>
 </tr>
 <tr>
-<td>ノード同士で Python のオブジェクトを共有しない</td>
-<td>1 つのリストに追記するノードなどは、追記の順が毎回変わる</td>
+<td>ノード間で Python オブジェクトを共有しない</td>
+<td>共通リストへの追記などでは順序が毎回変わる</td>
 </tr>
 <tr>
-<td>ステップを回すスレッドで <code>wait_for</code>・<code>subscribe</code>・<code>run.timer.sleep</code> を呼ばず、<code>read</code> を使う</td>
-<td>次のステップまで何も送られず時間も進まないので、タイムアウトまで（無ければいつまでも）待つ</td>
+<td>ステップを実行するスレッドでは <code>wait_for</code>・<code>subscribe</code>・<code>run.timer.sleep</code> を呼ばず、<code>read</code> を使う</td>
+<td>次のステップまで送信も時間経過も起きず、タイムアウトまで（未指定なら無限に）待機する</td>
 </tr>
 <tr>
-<td>複数の実行の時間をそろえるなら、同じ <code>VirtualTimer</code> を各実行に渡す</td>
-<td>1 本の時間軸に載り、1 つの実行の <code>step</code> がほかの実行の時間も進める</td>
+<td>複数の実行で時間を同期させる場合は、同じ <code>VirtualTimer</code> を各実行に渡す</td>
+<td>単一の時間軸を共有し、いずれかの実行の <code>step</code> で他の実行の時間も進む</td>
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">timer</span> <span class="o">=</span> <span class="n">mujou</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">VirtualTimer</span><span class="p">()</span>  <span class="c1"># 複数の実行で 1 本の時間軸を共有する</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">timer</span> <span class="o">=</span> <span class="n">mujou</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">VirtualTimer</span><span class="p">()</span>  <span class="c1"># 複数の実行で単一の時間軸を共有する</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">with</span> <span class="p">(</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">mujou</span><span class="o">.</span><span class="n">run_manually</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">timer</span><span class="o">=</span><span class="n">timer</span><span class="p">)</span> <span class="k">as</span> <span class="n">run_a</span><span class="p">,</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">mujou</span><span class="o">.</span><span class="n">run_manually</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">timer</span><span class="o">=</span><span class="n">timer</span><span class="p">)</span> <span class="k">as</span> <span class="n">run_b</span><span class="p">,</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">):</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">run_a</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="mf">0.001</span><span class="p">)</span>  <span class="c1"># run_b のタイマーも 1 ms 進む</span>
 </code></pre></div>
-<h2 id="boundaries">ステップの境界はシミュレーションだけのもの<a class="headerlink" href="#boundaries" title="Permanent link">&para;</a></h2>
-<p>更新則はステップの境界に頼らない。<code>run.step(dt)</code> でしか動かないネットワークは、<code>mujou.run</code> で配備すると壊れる（<a href="../../concepts/#rules">ノードが守る規則</a>）。</p>
+<h2 id="boundaries">ステップ境界はシミュレーション専用<a class="headerlink" href="#boundaries" title="Permanent link">&para;</a></h2>
+<p>更新則はステップ境界に依存してはならない。<code>run.step(dt)</code> でしか動作しないネットワークは、<code>mujou.run</code> で実環境に配備すると破綻する（<a href="../../concepts/#rules">ノードが守る規則</a>）。</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th><code>ManualRun</code> の 2 つのステップの間</th>
+<th><code>ManualRun</code> のステップ間</th>
 <th><code>mujou.run</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>全ノードの更新</td>
-<td>終えている</td>
-<td>各ノードが自分の時刻にばらばらに</td>
+<td>完了済み</td>
+<td>各ノードが独自のタイミングで非同期に実行</td>
 </tr>
 <tr>
 <td>時間</td>
-<td>止まっている。境界はどのノードの一部でもなく、その間に起きる</td>
-<td>進み続ける</td>
+<td>停止中（境界はどのノードにも属さず、ステップ間に存在）</td>
+<td>進行し続ける</td>
 </tr>
 <tr>
 <td>全ノードがそろう瞬間</td>
-<td>ある</td>
-<td>無い</td>
+<td>あり</td>
+<td>なし</td>
 </tr>
 <tr>
-<td>ノードが読むもの</td>
-<td>自分の状態と隣のノードの最新の値だけ。<code>ManualRun</code> にいることを知らない</td>
-<td>同じ</td>
+<td>ノードが参照する値</td>
+<td>自身の状態と隣接ノードの最新値のみ（<code>ManualRun</code> 下であることは意識しない）</td>
+<td>同様</td>
 </tr>
 </tbody>
 </table>
 <h2 id="save-and-errors">保存・再開と例外<a class="headerlink" href="#save-and-errors" title="Permanent link">&para;</a></h2>
-<p>状態はステップの間に <code>run.state_dict()</code> で取得し、新しいインスタンスに <code>mujou.run_manually(..., state=tree)</code> で渡せば、その後のステップは止めずに続けた実行と同じ結果になる（<a href="../../tutorial/3-test/#restore">ノードをテストする</a>）。
-ノードが例外を投げると <code>step</code> が <code>NetworkError</code> を送出する（<a href="../errors/">例外と終了</a>、pytest での書き方は <a href="../../tutorial/3-test/#exceptions">ノードをテストする</a>）。</p>
+<p>ステップ間に <code>run.state_dict()</code> で状態を取得し、新しいインスタンスへ <code>mujou.run_manually(..., state=tree)</code> で渡すと、以降のステップは中断せず継続した実行と同じ結果になる（<a href="../../tutorial/3-test/#restore">ノードをテストする</a>）。
+ノードが例外を送出すると <code>step</code> は <code>NetworkError</code> を送出する（<a href="../errors/">例外と終了</a>、pytest での記述方法は <a href="../../tutorial/3-test/#exceptions">ノードをテストする</a>）。</p>
 
 
 

@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1011,7 +1011,7 @@
   <a href="#write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        書く
+        書き込み
       
     </span>
   </a>
@@ -1033,7 +1033,7 @@
   <a href="#show-input" class="md-nav__link">
     <span class="md-ellipsis">
       
-        入力をしばらく見せる
+        入力を一定時間与える
       
     </span>
   </a>
@@ -1044,12 +1044,12 @@
   <a href="#read" class="md-nav__link">
     <span class="md-ellipsis">
       
-        読む
+        読み取り
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="読む">
+    <nav class="md-nav" aria-label="読み取り">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1072,7 +1072,7 @@
   <a href="#shutdown" class="md-nav__link">
     <span class="md-ellipsis">
       
-        終了させる
+        終了
       
     </span>
   </a>
@@ -1702,7 +1702,7 @@
   <a href="#write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        書く
+        書き込み
       
     </span>
   </a>
@@ -1724,7 +1724,7 @@
   <a href="#show-input" class="md-nav__link">
     <span class="md-ellipsis">
       
-        入力をしばらく見せる
+        入力を一定時間与える
       
     </span>
   </a>
@@ -1735,12 +1735,12 @@
   <a href="#read" class="md-nav__link">
     <span class="md-ellipsis">
       
-        読む
+        読み取り
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="読む">
+    <nav class="md-nav" aria-label="読み取り">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1763,7 +1763,7 @@
   <a href="#shutdown" class="md-nav__link">
     <span class="md-ellipsis">
       
-        終了させる
+        終了
       
     </span>
   </a>
@@ -1794,31 +1794,31 @@
 <table>
 <thead>
 <tr>
-<th>したいこと</th>
-<th>使うもの</th>
-<th>節</th>
+<th>目的</th>
+<th>方法</th>
+<th>セクション</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>入力を書く</td>
+<td>入力を書き込む</td>
 <td><a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>run.write</code></a></td>
-<td><a href="#write">書く</a></td>
+<td><a href="#write">書き込み</a></td>
 </tr>
 <tr>
-<td>最初の更新から入力を見せる</td>
+<td>最初の更新から入力を与える</td>
 <td><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> の <code>inputs=</code></td>
 <td><a href="#initial-values">初期値</a></td>
 </tr>
 <tr>
-<td>入力を一定時間見せる</td>
+<td>入力を一定時間与える</td>
 <td><a class="autorefs autorefs-internal" title="sleep" href="../../api/time/#mujou.time.Timer.sleep"><code>run.timer.sleep</code></a></td>
-<td><a href="#show-input">入力をしばらく見せる</a></td>
+<td><a href="#show-input">入力を一定時間与える</a></td>
 </tr>
 <tr>
-<td>出力を読む・待つ</td>
+<td>出力を読み取る・待つ</td>
 <td><a class="autorefs autorefs-internal" title="read" href="../../api/run/#mujou.Run.read"><code>run.read</code></a>・<a class="autorefs autorefs-internal" title="read_with_time" href="../../api/run/#mujou.Run.read_with_time"><code>read_with_time</code></a>・<a class="autorefs autorefs-internal" title="subscribe" href="../../api/run/#mujou.Run.subscribe"><code>subscribe</code></a>・<a class="autorefs autorefs-internal" title="wait_for" href="../../api/run/#mujou.Run.wait_for"><code>wait_for</code></a></td>
-<td><a href="#read">読む</a></td>
+<td><a href="#read">読み取り</a></td>
 </tr>
 <tr>
 <td>状態を取得する</td>
@@ -1826,26 +1826,26 @@
 <td><a href="../../tutorial/6-save-and-resume/">保存と再開</a></td>
 </tr>
 <tr>
-<td>実行を終える</td>
+<td>実行を終了する</td>
 <td><code>with</code> ブロック・<a class="autorefs autorefs-internal" title="shutdown" href="../../api/run/#mujou.Run.shutdown"><code>run.shutdown</code></a>・<a class="autorefs autorefs-internal" title="join" href="../../api/run/#mujou.Run.join"><code>run.join</code></a></td>
-<td><a href="#shutdown">終了させる</a></td>
+<td><a href="#shutdown">終了</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="write">書く<a class="headerlink" href="#write" title="Permanent link">&para;</a></h2>
-<p>ホストが <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a> で書けるのは、受け取る型を持ちつながっていない Port だけ（ほかの Port はノードが書く）。
-書いた値は次に書くまで残り、ノードは同じ値を何度も読む。
-入力とその目標のように組になる値は 1 回の write で書く（理由は <a href="../ports/#pairs">組になる値は DictSpec で</a>）。</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">({</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="n">net</span><span class="o">.</span><span class="n">teacher</span><span class="p">:</span> <span class="n">y</span><span class="p">})</span>  <span class="c1"># x と y は一緒に切り替わる</span>
+<h2 id="write">書き込み<a class="headerlink" href="#write" title="Permanent link">&para;</a></h2>
+<p>ホストが <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a> で書き込めるのは、受信用の未接続 Port に限られる（他の Port にはノードが書き込む）。
+書き込まれた値は次の書き込みまで保持され、ノードはその間同じ値を繰り返し読み取る。
+入力と目標値のように対になる値は 1 回の <code>write</code> でまとめて書き込む（理由は <a href="../ports/#pairs">組になる値は DictSpec で</a>）。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">({</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="n">net</span><span class="o">.</span><span class="n">teacher</span><span class="p">:</span> <span class="n">y</span><span class="p">})</span>  <span class="c1"># x と y は同時に切り替わる</span>
 </code></pre></div>
 <h2 id="initial-values">初期値<a class="headerlink" href="#initial-values" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>方法</th>
-<th>使う Port</th>
-<th>読む側が受け取るもの</th>
-<th>その時刻</th>
+<th>対象 Port</th>
+<th>受信側が受け取る値</th>
+<th>時刻</th>
 </tr>
 </thead>
 <tbody>
@@ -1857,20 +1857,20 @@
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="mujou.Port" href="../../api/node-and-ports/#mujou.Port"><code>Port(send=..., initial=value)</code></a></td>
-<td>ノードが送る Port</td>
-<td>Port が最初に送るまで <code>value</code></td>
+<td>ノードが送信する Port</td>
+<td>最初の送信まで <code>value</code></td>
 <td><code>None</code></td>
 </tr>
 <tr>
 <td><code>mujou.run(net, inputs={port: value})</code></td>
-<td>ホストが書く Port</td>
+<td>ホストが書き込む Port</td>
 <td>最初の更新から <code>value</code></td>
-<td>実行が始まった時刻</td>
+<td>実行開始時刻</td>
 </tr>
 <tr>
 <td><code>run.write({port: value})</code></td>
-<td>ホストが書く Port</td>
-<td>書き込みの後は <code>value</code></td>
+<td>ホストが書き込む Port</td>
+<td>書き込み以降 <code>value</code></td>
 <td><code>write</code> が返した時刻</td>
 </tr>
 </tbody>
@@ -1878,25 +1878,25 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">避ける</label><label for="__tabbed_1_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">with</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">)</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>  <span class="c1"># mujou.run が戻るとすぐにノードは更新を始める</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">({</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span>  <span class="c1"># それより前の何回かの更新はゼロを読むことがある</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">with</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">)</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>  <span class="c1"># mujou.run から戻ると即座にノードが更新を開始する</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">({</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span>  <span class="c1"># 書き込み前の数回の更新ではゼロを読み取る場合がある</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">with</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>  <span class="c1"># 最初の更新から x</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">with</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>  <span class="c1"># 最初の更新から x を与える</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="o">...</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<h2 id="show-input">入力をしばらく見せる<a class="headerlink" href="#show-input" title="Permanent link">&para;</a></h2>
+<h2 id="show-input">入力を一定時間与える<a class="headerlink" href="#show-input" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">stream</span><span class="p">:</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">({</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">run</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># x を実行の時間で 0.1 秒見せる</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">y</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">next</span><span class="p">)</span>  <span class="c1"># 見せ終わる時点の出力</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">run</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 実行のタイマー上で 0.1 秒間 x を与える</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">y</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">next</span><span class="p">)</span>  <span class="c1"># 提示終了時点の出力</span>
 </code></pre></div>
 <figure class="mujou-diagram">
-<svg viewBox="0 0 640 230" role="img" aria-label="入力は write の時刻に段のように切り替わり、出力はそれより遅れてなめらかに追いつく。write の直後に読むと前の入力への出力が返り、sleep の後に読むと新しい入力への出力が返る">
+<svg viewBox="0 0 640 230" role="img" aria-label="入力は write の時刻にステップ状に切り替わり、出力は遅れて滑らかに追従する。write 直後の read は前の入力に対する出力を返し、sleep 後の read は新しい入力に対する出力を返す">
 <line class="mujou-axis" x1="90" y1="205" x2="620" y2="205"/>
 <text class="mujou-label" x="620" y="222" text-anchor="end">実行のタイマー →</text>
 <text class="mujou-label" x="10" y="64">入力</text>
@@ -1908,54 +1908,46 @@
 <line class="mujou-lane" x1="330" y1="28" x2="330" y2="198" style="stroke-dasharray: 4 3"/>
 <text class="mujou-note" x="330" y="20" text-anchor="middle">write(x₂)</text>
 <circle cx="340" cy="136" r="4" style="fill: var(--md-default-fg-color--light)"/>
-<text class="mujou-note" x="348" y="158">直後の read → x₁ への出力</text>
+<text class="mujou-note" x="348" y="158">直後の read → x₁ に対する出力</text>
 <circle cx="560" cy="109" r="4" style="fill: var(--md-default-fg-color--light)"/>
 <text class="mujou-note" x="560" y="96" text-anchor="middle">sleep 後の read</text>
 <path class="mujou-brace" d="M 332 186 Q 332 193 340 193 L 552 193 Q 560 193 560 186"/>
-<text class="mujou-note" x="446" y="182" text-anchor="middle">run.timer.sleep で見せる時間</text>
+<text class="mujou-note" x="446" y="182" text-anchor="middle">run.timer.sleep で与える時間</text>
 </svg>
-<figcaption>出力の遅れはノードの時定数や段数で決まる。十分な時間を見せる</figcaption>
+<figcaption>出力の遅延はノードの時定数や段数に依存するため、入力は十分な時間与える</figcaption>
 </figure>
 
-<p>期待する出力が分かっているなら、sleep の代わりに <a class="autorefs autorefs-internal" title="wait_for" href="../../api/run/#mujou.Run.wait_for"><code>wait_for</code></a> で届くまで待つ（<a href="../../tutorial/1-run/#run">実行</a>）。</p>
-<h2 id="read">読む<a class="headerlink" href="#read" title="Permanent link">&para;</a></h2>
+<p>期待する出力が分かっている場合は sleep ではなく <a class="autorefs autorefs-internal" title="wait_for" href="../../api/run/#mujou.Run.wait_for"><code>wait_for</code></a> で待つ（<a href="../../tutorial/1-run/#run">実行</a>）。</p>
+<h2 id="read">読み取り<a class="headerlink" href="#read" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>方法</th>
-<th>向いている用途</th>
+<th>用途</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a class="autorefs autorefs-internal" title="read" href="../../api/run/#mujou.Run.read"><code>run.read</code></a></td>
-<td>好きなときに最新の値を読む</td>
+<td>任意のタイミングでの最新値の読み取り</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="read_with_time" href="../../api/run/#mujou.Run.read_with_time"><code>run.read_with_time</code></a></td>
-<td>値がどれだけ新しいかを知る</td>
+<td>値の新しさの確認</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="subscribe" href="../../api/run/#mujou.Run.subscribe"><code>run.subscribe</code></a></td>
-<td>新しい出力ごとに処理する</td>
+<td>新しい出力ごとの処理</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="wait_for" href="../../api/run/#mujou.Run.wait_for"><code>run.wait_for</code></a></td>
-<td>期待した出力が届くまで待つ</td>
+<td>期待する出力が到達するまでの待機</td>
 </tr>
 </tbody>
 </table>
-<p>実行の送る Port なら、つながっていても読める。つながっている Port を読めば、ネットワークの途中の値を変えずに観測できる。</p>
+<p>実行中のネットワークで送信を行う Port であれば、接続の有無にかかわらず読み取れる。接続済みの Port を読み取れば、値を変更せずにネットワーク途中の値を観測できる。</p>
 <h3 id="subscribe">subscribe<a class="headerlink" href="#subscribe" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>sequenceDiagram
-    participant N as ノード
-    participant H as ホスト（subscribe）
-    Note over H: 呼んだ時点の最新の値 v0 をすぐに受け取る
-    N--&gt;&gt;H: send(v1)
-    Note over H: v1 を受け取り、処理する
-    N--&gt;&gt;H: send(v2)
-    N--&gt;&gt;H: send(v3)
-    Note over H: 処理を終えた時点の最新の v3 を受け取る（v2 は飛ばす）</code></pre>
+<p><code>subscribe</code> は呼び出し時点の最新値を即座に返し、以降は新しい値が届くたびに返す。処理中に複数回更新された場合は中間の値を飛ばし、処理完了時点の最新値を受け取る。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">clock</span> <span class="o">=</span> <span class="n">Clock</span><span class="p">()</span>  <span class="c1"># a node runs by itself, without a network</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">with</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">clock</span><span class="p">)</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">received</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1967,12 +1959,12 @@
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">received</span><span class="p">)</span> <span class="o">==</span> <span class="mi">20</span><span class="p">:</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>            <span class="k">break</span>
 </code></pre></div>
-<h2 id="shutdown">終了させる<a class="headerlink" href="#shutdown" title="Permanent link">&para;</a></h2>
+<h2 id="shutdown">終了<a class="headerlink" href="#shutdown" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">避ける</label><label for="__tabbed_2_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">run</span> <span class="o">=</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">net</span><span class="p">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="o">...</span>  <span class="c1"># run を捨てても、shutdown かインタプリタの終了まで走り続ける</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="o">...</span>  <span class="c1"># run を破棄しても止まらず、shutdown かインタプリタ終了まで実行が続く</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -1982,7 +1974,7 @@
 </div>
 </div>
 </div>
-<p>終了した後に <code>Run</code> のメソッドを呼んだときにどうなるかは <a href="../errors/#where">ホストが受け取る場所</a> にある。</p>
+<p>終了後に <code>Run</code> のメソッドを呼び出した場合の挙動は <a href="../errors/#where">ホストが受け取る場所</a> を参照。</p>
 
 
 

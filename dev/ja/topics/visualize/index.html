@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1285,7 +1285,7 @@
   <a href="#legend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ページを読む
+        ページの読み方
       
     </span>
   </a>
@@ -1307,7 +1307,7 @@
   <a href="#inspect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ノードを見る
+        ノードを確認する
       
     </span>
   </a>
@@ -1318,7 +1318,7 @@
   <a href="#controls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        動かす
+        操作
       
     </span>
   </a>
@@ -1729,7 +1729,7 @@
   <a href="#legend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ページを読む
+        ページの読み方
       
     </span>
   </a>
@@ -1751,7 +1751,7 @@
   <a href="#inspect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ノードを見る
+        ノードを確認する
       
     </span>
   </a>
@@ -1762,7 +1762,7 @@
   <a href="#controls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        動かす
+        操作
       
     </span>
   </a>
@@ -1815,13 +1815,13 @@
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">net</span> <span class="o">=</span> <span class="n">Plant</span><span class="p">()</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">Path</span><span class="p">(</span><span class="s2">"graph.html"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">mujou</span><span class="o">.</span><span class="n">viz</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">net</span><span class="p">),</span> <span class="s2">"utf-8"</span><span class="p">)</span>  <span class="c1"># open it in a browser</span>
 </code></pre></div>
-<p><a class="autorefs autorefs-internal" title="mujou.viz.to_html" href="../../api/viz/#mujou.viz.to_html"><code>to_html</code></a> は <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> と同じくネットワークの木を読むが、hook を呼ばず、スレッドも起動せず、何も走らせない。そのためノードは実行と同じパス（<a href="../../concepts/#networks">ネットワークとパス</a>）で表示される。</p>
-<p>書き出したページは 1 つの HTML ファイルで、読み込むものが無いのでオフラインでも開け、そのまま人に送れる。</p>
+<p><a class="autorefs autorefs-internal" title="mujou.viz.to_html" href="../../api/viz/#mujou.viz.to_html"><code>to_html</code></a> は <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> と同じくネットワークの階層を読み取るが、hook の呼び出しやスレッドの起動を行わず、何も実行しない。そのためノードは実行時と同じパス（<a href="../../concepts/#networks">ネットワークとパス</a>）で表示される。</p>
+<p>書き出されるページは外部リソースを読み込まない単一の HTML ファイルのため、オフラインでも開け、そのまま共有できる。</p>
 <h2 id="try">試す<a class="headerlink" href="#try" title="Permanent link">&para;</a></h2>
 <iframe class="mujou-viz" src="../../../assets/viz/plant.html" title="Plant のページ" loading="lazy"></iframe>
 
 <p><a href="../../../assets/viz/plant.html" target="_blank">新しいタブで開く</a></p>
-<h2 id="legend">ページを読む<a class="headerlink" href="#legend" title="Permanent link">&para;</a></h2>
+<h2 id="legend">ページの読み方<a class="headerlink" href="#legend" title="Permanent link">&para;</a></h2>
 <p><img alt="left と right を閉じた Plant のページ" src="../../../assets/viz/closed.png" /></p>
 <table>
 <thead>
@@ -1836,28 +1836,28 @@
 <td><code>to_html</code> に渡したルート</td>
 </tr>
 <tr>
-<td><code>+</code> の付いた箱（<code>left</code>、<code>right</code>）</td>
-<td>閉じたネットワーク。行はそのネットワークが公開した Port（<code>self.prev = self.fast.prev</code>）。中のノードへの Channel もこの箱につながる</td>
+<td><code>+</code> 付きのボックス（<code>left</code>、<code>right</code>）</td>
+<td>閉じたネットワーク。各行は公開した Port（<code>self.prev = self.fast.prev</code>）を表し、内部ノードへの Channel もこのボックスに接続</td>
 </tr>
 <tr>
-<td>白い箱（<code>monitor</code>）</td>
+<td>白いボックス（<code>monitor</code>）</td>
 <td>ノード。太字が属性名、その下がクラス</td>
 </tr>
 <tr>
 <td>行</td>
-<td>Port。印は働き: <code>→</code> は送る、<code>←</code> は受け取る、<code>⇄</code> は両方</td>
+<td>Port。記号は役割を示し、<code>→</code> は送信、<code>←</code> は受信、<code>⇄</code> は送受信</td>
 </tr>
 <tr>
-<td>行の右の文字</td>
-<td>spec の shape: <code>(2,)</code>。受け取るものが違えば <code>in … · out …</code></td>
+<td>行の右側の表示</td>
+<td>spec の shape: <code>(2,)</code>。受信側が異なる場合は <code>in … · out …</code></td>
 </tr>
 <tr>
 <td><code>host</code></td>
-<td>つながっていない、受け取る <code>Port</code>。ホストが <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a> で書く</td>
+<td>未接続の受信 <code>Port</code>。ホストが <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a> で書き込む</td>
 </tr>
 <tr>
 <td>矢印</td>
-<td>Channel。矢じりは受け取る側で、両方向の Channel には 2 つ。<code>×3</code> は同じ 2 行の間の 3 本を 1 本で描いたもの</td>
+<td>Channel。矢じりは受信側に付き、双方向の Channel には 2 つ付く。<code>×3</code> は同じ 2 行間の 3 本を 1 本にまとめた表示</td>
 </tr>
 </tbody>
 </table>
@@ -1867,7 +1867,7 @@
 <thead>
 <tr>
 <th>レイアウト</th>
-<th>決まり方</th>
+<th>決定ルール</th>
 </tr>
 </thead>
 <tbody>
@@ -1877,69 +1877,69 @@
 </tr>
 <tr>
 <td>列（左から右）</td>
-<td>Channel の順。送るノードが受け取るノードより先</td>
+<td>Channel の順（送信側ノードが受信側ノードより先）</td>
 </tr>
 <tr>
-<td>同じ列の中</td>
-<td>代入の順</td>
+<td>同一列内</td>
+<td>代入順</td>
 </tr>
 </tbody>
 </table>
-<h2 id="inspect">ノードを見る<a class="headerlink" href="#inspect" title="Permanent link">&para;</a></h2>
-<p><img alt="ノードを選び、右にパネルを開いたページ" src="../../../assets/viz/node.png" /></p>
+<h2 id="inspect">ノードを確認する<a class="headerlink" href="#inspect" title="Permanent link">&para;</a></h2>
+<p><img alt="ノードを選択し右にパネルを開いたページ" src="../../../assets/viz/node.png" /></p>
 <table>
 <thead>
 <tr>
-<th>パネル（ノードをクリックで開く）</th>
+<th>パネル（ノードをクリックして開く）</th>
 <th>意味</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>path</td>
-<td>実行の中のノードのパス（<code>left.slow</code>）。<a class="autorefs autorefs-internal" title="state_dict" href="../../api/run/#mujou.Run.state_dict"><code>Run.state_dict()</code></a> と同じ</td>
+<td>実行時のノードのパス（<code>left.slow</code>）。<a class="autorefs autorefs-internal" title="state_dict" href="../../api/run/#mujou.Run.state_dict"><code>Run.state_dict()</code></a> と同じ</td>
 </tr>
 <tr>
 <td>period</td>
-<td><a class="autorefs autorefs-internal" title="mujou.Node" href="../../api/node-and-ports/#mujou.Node"><code>Node(period=...)</code></a>。実行のタイマーの秒</td>
+<td><a class="autorefs autorefs-internal" title="mujou.Node" href="../../api/node-and-ports/#mujou.Node"><code>Node(period=...)</code></a>。実行タイマーの秒数</td>
 </tr>
 <tr>
 <td>device</td>
 <td><code>Node(device=...)</code></td>
 </tr>
 <tr>
-<td>send、recv</td>
-<td>Port の spec の全体。dtype も含む</td>
+<td>send, recv</td>
+<td>Port の spec 全体（dtype を含む）</td>
 </tr>
 <tr>
 <td>peers</td>
-<td>Channel の相手の Port。無ければ「the host writes it」</td>
+<td>Channel の接続先 Port。なければ「the host writes it」</td>
 </tr>
 </tbody>
 </table>
-<h2 id="controls">動かす<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
+<h2 id="controls">操作<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>したいこと</th>
+<th>目的</th>
 <th>操作</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ネットワークを開く・閉じる</td>
-<td>閉じた箱をクリック・開いた枠の見出しをクリック。全部なら <code>Expand all</code> / <code>Collapse all</code></td>
+<td>ネットワークの開閉</td>
+<td>閉じたボックスまたは開いた枠の見出しをクリック。一括操作は <code>Expand all</code> / <code>Collapse all</code></td>
 </tr>
 <tr>
-<td>箱の Channel を強調する</td>
-<td>箱にマウスを載せる</td>
+<td>ボックスの Channel を強調</td>
+<td>ボックスにカーソルを合わせる</td>
 </tr>
 <tr>
-<td>表示を動かす</td>
-<td>背景をドラッグ、スクロールで拡大・縮小、<code>Fit</code> で全体</td>
+<td>表示の移動・拡大縮小</td>
+<td>背景をドラッグして移動、スクロールで拡大・縮小、<code>Fit</code> で全体表示</td>
 </tr>
 <tr>
-<td>ライト・ダークのテーマ</td>
+<td>ライト・ダークテーマ</td>
 <td>ブラウザの設定に従う</td>
 </tr>
 </tbody>
@@ -1962,7 +1962,7 @@
 <p><a href="../../../assets/viz/chain.html" target="_blank">書き出した chain.html を開く</a></p>
 <details class="question">
 <summary>画像ではなく HTML にしたのはなぜ？</summary>
-<p>ノードの多いネットワークは、読める大きさの 1 枚の画像に収まらない。ページは最初に最上位だけを見せ、見たいところを開いていける。必要なのはブラウザだけで、Mujou のほかにパッケージは不要。</p>
+<p>ノード数が多いネットワークは判読できるサイズで 1 枚の画像に収まらない。ページは初期状態で最上位のみを表示し、見たい箇所を展開して確認できる。必要なのはブラウザだけで、Mujou 以外のパッケージは不要。</p>
 </details>
 
 

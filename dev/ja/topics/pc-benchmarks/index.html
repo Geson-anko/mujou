@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1735,10 +1735,9 @@
 
 
 <h1 id="-pc-alm-の実験">📊 PC-ALM の実験<a class="headerlink" href="#-pc-alm-の実験" title="Permanent link">&para;</a></h1>
-<p><code>examples/mnist/</code> と <code>examples/cifar10/</code> で <a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> を学習させ、同じ初期重み・同じバッチの BP と比べた結果と、ネットワークの切り方・<code>cuda_graph</code> が速さに与える効果。</p>
+<p><code>examples/mnist/</code> と <code>examples/cifar10/</code> で <a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> を学習させ、同一の初期重み・バッチを用いる BP と比較した結果と、ネットワークの分割粒度や <code>cuda_graph</code> が速度に与える影響を示す。</p>
 <h2 id="mnist">MNIST<a class="headerlink" href="#mnist" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    I["input&lt;br/&gt;784"] --&gt; L0["layer0&lt;br/&gt;784 → 256、ReLU"] --&gt; L1["layer1&lt;br/&gt;256 → 256、ReLU"] --&gt; O["output&lt;br/&gt;256 → 10&lt;br/&gt;交差エントロピー"]</code></pre>
+<p>構成: <code>input</code>（784）→ <code>layer0</code>（256、ReLU）→ <code>layer1</code>（256、ReLU）→ <code>output</code>（10、交差エントロピー）</p>
 <table>
 <thead>
 <tr>
@@ -1755,7 +1754,7 @@
 </tr>
 <tr>
 <td>prequential 精度</td>
-<td>どの epoch も BP との差が 0.11 ポイント以内</td>
+<td>全 epoch で BP との差が 0.11 ポイント以内</td>
 <td>—</td>
 </tr>
 <tr>
@@ -1832,19 +1831,19 @@
 <tbody>
 <tr>
 <td>prequential 精度（学習中）</td>
-<td>各バッチへの最初の予測（<a class="autorefs autorefs-internal" title="show" href="../../api/pc/#mujou.pc.show"><code>pc.show</code></a> が返すもの）で測る。まだ見ていないデータをどれだけ当てられるか</td>
+<td>各バッチに対する初回予測（<a class="autorefs autorefs-internal" title="show" href="../../api/pc/#mujou.pc.show"><code>pc.show</code></a> の戻り値）で計測する未知データへの予測精度</td>
 </tr>
 <tr>
 <td>テスト精度</td>
-<td>ホストはテストのバッチを <code>mask</code> をすべて False にして見せるので、どのノードもそこから学ばない。採点には元の <code>mask</code> を取っておく。切り替える推論モードは無い</td>
+<td>ホストが全 <code>mask</code> を False にしてテストバッチを提示するため、どのノードも学習しない。評価には元の <code>mask</code> を保持して使用する。切り替える推論モードはない</td>
 </tr>
 <tr>
 <td>最後のバッチ</td>
-<td><code>data.batches</code> は、どのバッチも spec の大きさになるよう、最後のバッチの不足分を <code>mask</code> が False のゼロで埋める。正解を数えるのは元の <code>mask</code> が True のサンプルだけ</td>
+<td><code>data.batches</code> は全バッチのサイズを spec に揃えるため、最終バッチの不足分を <code>mask</code> が False のゼロでパディングする。正解数の集計対象は元の <code>mask</code> が True のサンプルのみ</td>
 </tr>
 <tr>
 <td><code>--watch</code></td>
-<td>各ノードの <code>dt</code> を数え（<code>watch.py</code>）、更新が中央値で 1.5 周期、99% 点で 2 周期より遅れると警告する。<code>--time-scale 2</code> でも更新の 99% が 1.25 周期以内に来て、精度も同じだった</td>
+<td>各ノードの <code>dt</code> を計測し（<code>watch.py</code>）、更新が中央値で 1.5 周期・99% 点で 2 周期を超えると警告する。<code>--time-scale 2</code> でも更新の 99% が 1.25 周期以内に収まり、同じ精度が得られた</td>
 </tr>
 </tbody>
 </table>
@@ -1859,44 +1858,39 @@
 <tbody>
 <tr>
 <td><code>main.py</code></td>
-<td>入口</td>
-<td>入口</td>
+<td>エントリポイント</td>
+<td>エントリポイント</td>
 </tr>
 <tr>
 <td><code>data.py</code></td>
-<td>データを読む</td>
-<td>データを読んで拡張する</td>
+<td>データの読み込み</td>
+<td>データの読み込みと拡張</td>
 </tr>
 <tr>
 <td><code>metrics.py</code></td>
-<td>測る</td>
-<td>測る</td>
+<td>計測</td>
+<td>計測</td>
 </tr>
 <tr>
 <td><code>bp.py</code></td>
-<td>BP の基準を学習させる</td>
-<td>BP の基準を学習させる</td>
+<td>BP ベースラインの学習</td>
+<td>BP ベースラインの学習</td>
 </tr>
 <tr>
 <td><code>watch.py</code></td>
-<td>ノードの <code>dt</code> を数える（<code>--watch</code>）</td>
+<td>各ノードの <code>dt</code> の計測（<code>--watch</code>）</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>resnet.py</code></td>
 <td>—</td>
-<td>ネットワークを組み、少ないノードに切る理由を述べる</td>
+<td>ネットワーク構築と少ないノード数に分割する理由の説明</td>
 </tr>
 </tbody>
 </table>
-<p><code>data.py</code>・<code>metrics.py</code>・<code>bp.py</code> は <code>mujou.pc</code> に依存せず、データは素のテンソル、BP の基準は素の PyTorch で書く。</p>
+<p><code>data.py</code>・<code>metrics.py</code>・<code>bp.py</code> は <code>mujou.pc</code> に依存しない。データは通常のテンソル、BP ベースラインは純粋な PyTorch で記述している。</p>
 <h2 id="cifar-10">CIFAR-10<a class="headerlink" href="#cifar-10" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    I["input"] --&gt; L0
-    subgraph R["ResNet-20（CUDA の上）"]
-        direction LR
-        L0["layer0&lt;br/&gt;stem と最初のステージ"] --&gt; L1["layer1&lt;br/&gt;2 つ目のステージ"] --&gt; L2["layer2&lt;br/&gt;3 つ目のステージ"] --&gt; O["output&lt;br/&gt;head"]
-    end</code></pre>
+<p>構成（ResNet-20、5 ノード）: <code>input</code> → <code>layer0</code>（stem と第 1 ステージ）→ <code>layer1</code>（第 2 ステージ）→ <code>layer2</code>（第 3 ステージ）→ <code>output</code>（head）。<code>layer0</code> 〜 <code>output</code> を CUDA 上に配置する。</p>
 <table>
 <thead>
 <tr>
@@ -1907,33 +1901,33 @@
 </thead>
 <tbody>
 <tr>
-<td>3 epoch 目 prequential</td>
+<td>3 epoch 目の prequential</td>
 <td>57.11%</td>
 <td>55.91%</td>
 </tr>
 <tr>
-<td>3 epoch 後 テスト</td>
+<td>3 epoch 後のテスト</td>
 <td>59.47%</td>
 <td>61.76%</td>
 </tr>
 <tr>
-<td>10 epoch 目 prequential</td>
+<td>10 epoch 目の prequential</td>
 <td>73.05%</td>
 <td>73.20%</td>
 </tr>
 <tr>
-<td>10 epoch 後 テスト</td>
+<td>10 epoch 後のテスト</td>
 <td>73.90%</td>
 <td>74.35%</td>
 </tr>
 <tr>
-<td>1 epoch の時間</td>
+<td>1 epoch あたりの時間</td>
 <td>48 秒</td>
 <td>8〜9 秒</td>
 </tr>
 </tbody>
 </table>
-<p>学習率は減衰させないので、テスト精度はどちらも epoch ごとに数ポイント動く。GPU の計算は実行ごとにビット単位では一致しない。</p>
+<p>学習率を減衰させないため、テスト精度は両者とも epoch ごとに数ポイント変動する。また GPU の計算結果は実行ごとにビット単位では一致しない。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/cifar10/main.py<span class="w">              </span><span class="c1"># 3 epoch、RTX 4090 で約 4 分</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/cifar10/main.py<span class="w"> </span>--epochs<span class="w"> </span><span class="m">10</span><span class="w">  </span><span class="c1"># 約 13 分</span>
 </code></pre></div>
@@ -1964,36 +1958,36 @@
 <tbody>
 <tr>
 <td>ステージごとのノード</td>
-<td>ノードの内側では autograd がモジュール（ブロックとそのスキップ接続・活性化を含む）を微分し（BP）、ノードの間には PC-ALM のメッセージだけが流れる</td>
+<td>ノード内部では autograd がモジュール（ブロック・スキップ接続・活性化関数を含む）を微分（BP）し、ノード間は PC-ALM のメッセージのみが伝播する</td>
 </tr>
 <tr>
 <td>1 バッチに 12 周期</td>
-<td>32 サンプルのバッチを 12 周期ずつ見せ、学ぶのはその 0.9 の時点。<code>Input</code> から <code>Output</code> までの credit の往復は最大 8 周期</td>
+<td>32 サンプルのバッチを 12 周期ずつ提示し、その 0.9 倍の時点で学習する。<code>Input</code> から <code>Output</code> までの credit の往復は最大 8 周期</td>
 </tr>
 <tr>
 <td>GPU で実時間の 2 倍</td>
-<td><code>device="cuda"</code>（<a href="../threads-and-devices/#message-paths">メッセージの通り道</a>）。<code>tau.h</code> は 10 ms で、周期はタイマーで 5 ms。<code>--time-scale 2</code> で実時間では 2.5 ms。更新の間隔は平均 1.00 周期</td>
+<td><code>device="cuda"</code>（<a href="../threads-and-devices/#message-paths">メッセージの経路</a>）。<code>tau.h</code> は 10 ms のためタイマー上の周期は 5 ms、<code>--time-scale 2</code> により実時間では 2.5 ms。更新間隔は平均 1.00 周期</td>
 </tr>
 <tr>
 <td>バッチは 32</td>
-<td>1 回の更新のコストは 32 サンプルでも 128 サンプルでもほぼ同じ。大きいバッチで得をするのは BP のほう</td>
+<td>1 回の更新コストは 32 サンプルでも 128 サンプルでもほぼ同等。大バッチ化の恩恵は BP の方が大きい</td>
 </tr>
 <tr>
 <td>AdamW</td>
-<td><a href="../pc/#optimizer">optimizer を選ぶ</a>の換算で Adam の <code>lr</code> から作る。BP の基準も同じ <code>pc.optim.AdamW</code> をモデル全体に束ね、1 バッチに 1 回、見せる時間だけ進める</td>
+<td><a href="../pc/#optimizer">optimizer の選び方</a> の換算で Adam の <code>lr</code> から設定する。BP ベースラインも同一の <code>pc.optim.AdamW</code> をモデル全体に適用し、1 バッチに 1 回、提示時間分だけステップを進める</td>
 </tr>
 <tr>
 <td>GroupNorm</td>
-<td>BatchNorm の代わり。移動統計も切り替えるモードも無い。詰め物も含め、バッチの中のサンプルは互いに影響しない</td>
+<td>BatchNorm の代替。移動統計量も切り替えるモードもなく、パディングを含めバッチ内のサンプルは互いに影響しない</td>
 </tr>
 </tbody>
 </table>
 <h2 id="node-count">ノードの数と周期<a class="headerlink" href="#node-count" title="Permanent link">&para;</a></h2>
-<p>GPU 1 枚では全ノードの 1 周期のコストが切り方によらずほぼ同じで、CPU からのカーネル起動で律速される（1 回の更新に約 1.7 ms）。</p>
+<p>GPU 1 枚ではネットワークの分割粒度によらず全ノード 1 周期あたりのコストがほぼ同じで、CPU からのカーネル起動が律速となる（1 回の更新に約 1.7 ms）。</p>
 <table>
 <thead>
 <tr>
-<th>切り方</th>
+<th>分割単位</th>
 <th>ノード数</th>
 <th>バッチ</th>
 <th>1 バッチの周期</th>
@@ -2024,14 +2018,14 @@
 <td>128</td>
 <td>—</td>
 <td>5 ms</td>
-<td>3 epoch 目は prequential 53.94%・テスト 57.67%。時間は BP の 17 倍</td>
+<td>3 epoch 目は prequential 53.94%、テスト 57.67%。時間は BP の 17 倍</td>
 </tr>
 </tbody>
 </table>
 <h2 id="cuda-graph">cuda_graph<a class="headerlink" href="#cuda-graph" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">pc</span><span class="o">.</span><span class="n">Layer</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">act_spec</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="n">tau</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">learn_interval</span><span class="o">=</span><span class="n">learn_interval</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">cuda_graph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>GPU で小さいバッチを扱う <a class="autorefs autorefs-internal" title="Layer" href="../../api/pc/#mujou.pc.Layer"><code>pc.Layer</code></a> の更新は CPU からのカーネル起動で律速されるが、<code>cuda_graph=True</code> で vector-Jacobian product を CUDA graph から再生すると、ViT の視覚のステージ・1 サンプル（RTX 4090）で積が 2.06 ms から 0.47 ms になった。</p>
+<p>GPU で小さいバッチを扱う <a class="autorefs autorefs-internal" title="Layer" href="../../api/pc/#mujou.pc.Layer"><code>pc.Layer</code></a> の更新は CPU からのカーネル起動が律速となる。<code>cuda_graph=True</code> で vector-Jacobian product（VJP）を CUDA graph から再生すると、ViT の vision ステージ・1 サンプル（RTX 4090）で実行時間が 2.06 ms から 0.47 ms に短縮された。</p>
 
 
 

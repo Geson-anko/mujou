@@ -31,7 +31,7 @@
     
     
       
-        <title>1. ネットワークを走らせる - Mujou</title>
+        <title>1. ネットワークを実行する - Mujou</title>
       
     
     
@@ -70,14 +70,14 @@
     
     <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mujou">
-  <meta property="og:title" content="1. ネットワークを走らせる - Mujou">
+  <meta property="og:title" content="1. ネットワークを実行する - Mujou">
   <meta property="og:description" content="連続的継続学習のための非同期分散型深層学習フレームワーク">
   <meta property="og:url" content="https://geson-anko.github.io/mujou/dev/ja/tutorial/1-run/">
   <meta property="og:image" content="https://geson-anko.github.io/mujou/dev/assets/hero.jpg">
   <meta property="og:image:width" content="1254">
   <meta property="og:image:height" content="722">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1. ネットワークを走らせる - Mujou">
+  <meta name="twitter:title" content="1. ネットワークを実行する - Mujou">
   <meta name="twitter:description" content="連続的継続学習のための非同期分散型深層学習フレームワーク">
   <meta name="twitter:image" content="https://geson-anko.github.io/mujou/dev/assets/hero.jpg">
 
@@ -100,7 +100,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#-1-ネットワークを走らせる" class="md-skip">
+        <a href="#-1-ネットワークを実行する" class="md-skip">
           コンテンツにスキップ
         </a>
       
@@ -137,7 +137,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              1. ネットワークを走らせる
+              1. ネットワークを実行する
             
           </span>
         </div>
@@ -655,7 +655,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -673,7 +673,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -702,7 +702,7 @@
   <a href="#program" class="md-nav__link">
     <span class="md-ellipsis">
       
-        動かす
+        プログラムの実行
       
     </span>
   </a>
@@ -832,7 +832,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1685,7 +1685,7 @@
   <a href="#program" class="md-nav__link">
     <span class="md-ellipsis">
       
-        動かす
+        プログラムの実行
       
     </span>
   </a>
@@ -1756,13 +1756,13 @@
   
 
 
-<h1 id="-1-ネットワークを走らせる">🚀 1. ネットワークを走らせる<a class="headerlink" href="#-1-ネットワークを走らせる" title="Permanent link">&para;</a></h1>
-<p>2 つのノードで <span class="arithmatex">\(y = 2x + 1\)</span> を計算する最小のプログラム <code>examples/quickstart.py</code> を走らせ、ノード・ネットワーク・実行の書き方を見る。</p>
+<h1 id="-1-ネットワークを実行する">🚀 1. ネットワークを実行する<a class="headerlink" href="#-1-ネットワークを実行する" title="Permanent link">&para;</a></h1>
+<p>2 つのノードで <span class="arithmatex">\(y = 2x + 1\)</span> を計算する最小のプログラム <code>examples/quickstart.py</code> を実行し、ノード・ネットワーク・実行の書き方を解説する。</p>
 <pre class="mermaid"><code>flowchart LR
-    H1["ホスト"] --&gt;|"net.prev に x を書く"| S["scale&lt;br/&gt;2 倍"]
+    H1["ホスト"] --&gt;|"net.prev に x を書き込む"| S["scale&lt;br/&gt;2 倍"]
     S --&gt; F["shift&lt;br/&gt;+1"]
-    F --&gt;|"net.next から y を読む"| H2["ホスト"]</code></pre>
-<h2 id="program">動かす<a class="headerlink" href="#program" title="Permanent link">&para;</a></h2>
+    F --&gt;|"net.next から y を読み取る"| H2["ホスト"]</code></pre>
+<h2 id="program">プログラムの実行<a class="headerlink" href="#program" title="Permanent link">&para;</a></h2>
 <div class="highlight"><span class="filename">examples/quickstart.py</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">"""The smallest program: two nodes in a network, running in the background.</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="sd">The host writes an input, waits until the output arrives, and stops.</span>
@@ -1816,15 +1816,15 @@
 <a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>
 <a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"y = </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2"> at t = </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
 </code></pre></div>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">ソースを checkout した場合</label><label for="__tabbed_1_2">PyPI からインストールした場合</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">ソースをチェックアウトした場合</label><label for="__tabbed_1_2">PyPI からインストールした場合</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>リポジトリのルートで:</p>
+<p>リポジトリのルートで以下を実行する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/quickstart.py
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p><a href="https://github.com/Geson-anko/mujou/blob/main/examples/quickstart.py"><code>examples/quickstart.py</code></a> を手元にコピーしてから:</p>
+<p><a href="https://github.com/Geson-anko/mujou/blob/main/examples/quickstart.py"><code>examples/quickstart.py</code></a> をローカルにコピーして以下を実行する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>quickstart.py
 </code></pre></div>
 </div>
@@ -1832,51 +1832,40 @@
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>y = tensor([3., 5., 7.]) at t = 0.017 s
 </code></pre></div>
-<p><code>t</code> は <code>shift</code> が <code>y</code> を送った<a href="../../topics/time/#timers">実行のタイマー</a>の時刻（秒）で、走らせるたびに変わる。</p>
+<p><code>t</code> は <code>shift</code> が <code>y</code> を送信した<a href="../../topics/time/#timers">実行のタイマー</a>上の時刻（秒）で、実行ごとに変わる。</p>
 <h2 id="node">ノード<a class="headerlink" href="#node" title="Permanent link">&para;</a></h2>
-<p><code>Affine</code> は <a class="autorefs autorefs-internal" title="mujou.Node" href="../../api/node-and-ports/#mujou.Node"><code>Node</code></a> を継承し、<code>__init__</code> で Port を属性として作る。前から受ける Port を <code>prev</code>、次へ送る Port を <code>next</code> と名づけるのが慣習で、<code>a</code> と <code>b</code> は引数で決まる設定（状態ではない）。</p>
-<p>1 回分の処理は、mujou が繰り返し呼ぶ <a class="autorefs autorefs-internal" title="on_update" href="../../api/node-and-ports/#mujou.Node.on_update"><code>on_update(dt)</code></a> に書き、<a class="autorefs autorefs-internal" title="recv" href="../../api/node-and-ports/#mujou.Port.recv"><code>recv</code></a> で読んで <a class="autorefs autorefs-internal" title="send" href="../../api/node-and-ports/#mujou.Port.send"><code>send</code></a> で送る。</p>
+<p><code>Affine</code> は <a class="autorefs autorefs-internal" title="mujou.Node" href="../../api/node-and-ports/#mujou.Node"><code>Node</code></a> を継承し、<code>__init__</code> で Port を属性として作成する。前のノードから受信する Port を <code>prev</code>、次のノードへ送信する Port を <code>next</code> と命名するのが慣習であり、<code>a</code> と <code>b</code> は引数で指定する設定（状態ではない）。</p>
+<p>1 ステップ分の処理は mujou が繰り返し呼び出す <a class="autorefs autorefs-internal" title="on_update" href="../../api/node-and-ports/#mujou.Node.on_update"><code>on_update(dt)</code></a> に実装する。内部では <a class="autorefs autorefs-internal" title="recv" href="../../api/node-and-ports/#mujou.Port.recv"><code>recv</code></a> で受信し <a class="autorefs autorefs-internal" title="send" href="../../api/node-and-ports/#mujou.Port.send"><code>send</code></a> で送信する。</p>
 <h2 id="network">ネットワーク<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th><code>Pipeline</code>（<a class="autorefs autorefs-internal" title="mujou.Network" href="../../api/network/#mujou.Network"><code>Network</code></a>）がすること</th>
+<th><code>Pipeline</code>（<a class="autorefs autorefs-internal" title="mujou.Network" href="../../api/network/#mujou.Network"><code>Network</code></a>）の役割</th>
 <th>コード</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>ノードを属性に持つ</td>
+<td>ノードを属性として保持</td>
 <td><code>self.scale = Affine(2.0, 0.0)</code></td>
 </tr>
 <tr>
-<td>Port をつなぐ（<a class="autorefs autorefs-internal" title="connect" href="../../api/node-and-ports/#mujou.Port.connect"><code>connect</code></a>）</td>
+<td>Port を接続（<a class="autorefs autorefs-internal" title="connect" href="../../api/node-and-ports/#mujou.Port.connect"><code>connect</code></a>）</td>
 <td><code>self.scale.next.connect(self.shift.prev)</code></td>
 </tr>
 <tr>
-<td>外から使う Port を公開する</td>
+<td>外部から使う Port を公開</td>
 <td><code>self.prev, self.next = self.scale.prev, self.shift.next</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="run">実行<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>sequenceDiagram
-    participant H as ホスト
-    participant S as scale
-    participant F as shift
-    H-&gt;&gt;H: mujou.run(net) で全ノードを起動
-    H-&gt;&gt;S: run.write で x を書く
-    F--&gt;&gt;H: 前の入力（最初はゼロ）から計算した値
-    S-&gt;&gt;F: 2x
-    F--&gt;&gt;H: 2x + 1
-    Note over H: wait_for が条件を満たす値と時刻を返す
-    H-&gt;&gt;H: with ブロックを抜けて実行を終える</code></pre>
-<p><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>with mujou.run(net) as run:</code></a> のブロックでは、書いた直後の出力は前の入力から計算した値なので、<a class="autorefs autorefs-internal" title="read" href="../../api/run/#mujou.Run.read"><code>read</code></a> ではなく <a class="autorefs autorefs-internal" title="wait_for" href="../../api/run/#mujou.Run.wait_for"><code>wait_for</code></a> で条件を満たす出力を待つ。</p>
+<p><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>with mujou.run(net) as run:</code></a> で全ノードを起動し、ブロックを抜けると実行を終了する。ブロック内で <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>run.write</code></a> した直後は、前の入力（初期値はゼロ）から計算された値が返りうるため、<a class="autorefs autorefs-internal" title="read" href="../../api/run/#mujou.Run.read"><code>read</code></a> ではなく <a class="autorefs autorefs-internal" title="wait_for" href="../../api/run/#mujou.Run.wait_for"><code>wait_for</code></a> で条件を満たす出力と時刻を待つ。</p>
 <h2 id="次へ">次へ<a class="headerlink" href="#次へ" title="Permanent link">&para;</a></h2>
 <ul>
-<li>時間とともに変わる状態を持つノードを書く: <a href="../2-node/">2. ノードを書く</a></li>
+<li>時間とともに変化する状態を持つノードの作成: <a href="../2-node/">2. ノードを書く</a></li>
 <li>分岐（fan-out）と <code>MultiPort</code> での合流: <a href="../../topics/ports/#fan-out">Port と Channel</a></li>
-<li>ホストのほかの書き方・読み方: <a href="../../topics/host-io/">ホストの入出力</a></li>
+<li>ホストのその他の書き込み・読み取り方法: <a href="../../topics/host-io/">ホストの入出力</a></li>
 </ul>
 
 

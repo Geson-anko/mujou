@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1051,7 +1051,7 @@
   <a href="#host-and-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ホストとノードができること
+        ホストとノードで使える操作
       
     </span>
   </a>
@@ -1089,7 +1089,7 @@
   <a href="#own-timer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        実行専用のタイマーと速さ
+        実行専用のタイマーと時間倍率
       
     </span>
   </a>
@@ -1100,19 +1100,19 @@
   <a href="#pause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        時間を止める
+        時間の一時停止
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="時間を止める">
+    <nav class="md-nav" aria-label="時間の一時停止">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#multi-run-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        複数の実行の状態を同じ時刻で取得する
+        複数の実行の状態を同時刻で取得する
       
     </span>
   </a>
@@ -1742,7 +1742,7 @@
   <a href="#host-and-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ホストとノードができること
+        ホストとノードで使える操作
       
     </span>
   </a>
@@ -1780,7 +1780,7 @@
   <a href="#own-timer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        実行専用のタイマーと速さ
+        実行専用のタイマーと時間倍率
       
     </span>
   </a>
@@ -1791,19 +1791,19 @@
   <a href="#pause" class="md-nav__link">
     <span class="md-ellipsis">
       
-        時間を止める
+        時間の一時停止
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="時間を止める">
+    <nav class="md-nav" aria-label="時間の一時停止">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
   <a href="#multi-run-state" class="md-nav__link">
     <span class="md-ellipsis">
       
-        複数の実行の状態を同じ時刻で取得する
+        複数の実行の状態を同時刻で取得する
       
     </span>
   </a>
@@ -1847,16 +1847,36 @@
 
 
 <h1 id="-時間">⏱️ 時間<a class="headerlink" href="#-時間" title="Permanent link">&para;</a></h1>
-<p>1 つの実行には時間軸が 1 本あり、ノードの dt・メッセージの時刻・一時停止はすべてその実行のタイマー上にある（dt で更新する理由は <a href="../../concepts/#time">Mujou の仕組みの時間</a>）。</p>
+<p>1 つの実行には 1 本の時間軸があり、ノードの <code>dt</code>・メッセージの時刻・一時停止はすべてその実行のタイマーを基準とする（<code>dt</code> で更新する理由は <a href="../../concepts/#time">Mujou の仕組みの時間</a> を参照）。</p>
 <h2 id="timers">タイマー<a class="headerlink" href="#timers" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TD
-    Q{"どう走らせる？"}
-    Q -- "mujou.run(net)" --&gt; G["global_timer&lt;br/&gt;ほかの実行と共有"]
-    Q -- "mujou.run(net, timer=Timer())" --&gt; O["渡した Timer&lt;br/&gt;その実行専用"]
-    Q -- "mujou.run(net, state=tree)" --&gt; R["新しい Timer&lt;br/&gt;木の時刻から始まる"]
-    Q -- "mujou.run_manually(net)" --&gt; V["VirtualTimer&lt;br/&gt;進めたときだけ進む"]</code></pre>
-<p>タイマーの型（Timer・VirtualTimer・ReadOnlyTimer・Timestamp・global_timer）は <a class="autorefs autorefs-internal" title="mujou.time" href="../../api/time/#mujou.time"><code>mujou.time</code></a> にある。</p>
-<h3 id="host-and-node">ホストとノードができること<a class="headerlink" href="#host-and-node" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>実行方法</th>
+<th>使われるタイマー</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mujou.run(net)</code></td>
+<td><code>global_timer</code>（他の実行と共有）</td>
+</tr>
+<tr>
+<td><code>mujou.run(net, timer=Timer())</code></td>
+<td>渡した <code>Timer</code>（その実行専用）</td>
+</tr>
+<tr>
+<td><code>mujou.run(net, state=tree)</code></td>
+<td>新しい <code>Timer</code>（ツリーの時刻から開始）</td>
+</tr>
+<tr>
+<td><code>mujou.run_manually(net)</code></td>
+<td><code>VirtualTimer</code>（進めたときだけ進む）</td>
+</tr>
+</tbody>
+</table>
+<p>タイマーの型（Timer・VirtualTimer・ReadOnlyTimer・Timestamp・global_timer）は <a class="autorefs autorefs-internal" title="mujou.time" href="../../api/time/#mujou.time"><code>mujou.time</code></a> に含まれる。</p>
+<h3 id="host-and-node">ホストとノードで使える操作<a class="headerlink" href="#host-and-node" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1873,18 +1893,18 @@
 <tbody>
 <tr>
 <td><code>now()</code>・<code>time_scale()</code></td>
-<td>できる</td>
-<td>できる</td>
+<td>使用可</td>
+<td>使用可</td>
 </tr>
 <tr>
 <td><code>is_paused()</code></td>
-<td>できる</td>
-<td>無い</td>
+<td>使用可</td>
+<td>メソッドなし</td>
 </tr>
 <tr>
 <td><code>sleep</code>・<code>pause</code>・<code>resume</code>・<code>set_time_scale</code>・<code>VirtualTimer.advance</code></td>
-<td>できる</td>
-<td>無い。hook の中で呼ぶと <code>RuntimeError</code></td>
+<td>使用可</td>
+<td>メソッドなし（hook 内で呼ぶと <code>RuntimeError</code>）</td>
 </tr>
 </tbody>
 </table>
@@ -1893,12 +1913,12 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">on_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">on_update</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">global_timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># hook の中では RuntimeError</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">global_timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># hook 内では RuntimeError</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">period</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 平均 0.1 秒ごとに更新する</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">period</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 平均 0.1 秒ごとに更新</span>
 </code></pre></div>
 </div>
 </div>
@@ -1908,12 +1928,12 @@
 <thead>
 <tr>
 <th>単位</th>
-<th>使うもの</th>
+<th>対象</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>実行のタイマーの秒</td>
+<td>実行タイマーの秒</td>
 <td><code>dt</code>、<code>period</code>、<code>Timer.sleep</code>、<code>VirtualTimer.advance</code>、<code>pc.show(seconds=)</code>、<code>mujou.pc</code> の時定数</td>
 </tr>
 <tr>
@@ -1923,11 +1943,11 @@
 </tbody>
 </table>
 <details class="question">
-<summary>timeout が実時間なのはなぜ？</summary>
-<p>時間の速さや一時停止によらず、止まった実行を見切れるようにするため。</p>
+<summary>timeout が実時間である理由</summary>
+<p>時間倍率や一時停止の有無にかかわらず、動かなくなった実行を打ち切れるようにするため。</p>
 </details>
 <h2 id="timestamp">Timestamp<a class="headerlink" href="#timestamp" title="Permanent link">&para;</a></h2>
-<p><a class="autorefs autorefs-internal" title="Timestamp" href="../../api/time/#mujou.time.Timestamp"><code>Timestamp</code></a> はどのタイマーの時刻かを持たないので、比べるのは同じタイマーの時刻同士（1 つの実行の時刻とその <code>run.timer.now()</code> など）に限る。</p>
+<p><a class="autorefs autorefs-internal" title="Timestamp" href="../../api/time/#mujou.time.Timestamp"><code>Timestamp</code></a> 自体はどのタイマーに属するかを持たないため、比較対象は同一タイマー上の時刻同士（1 つの実行の時刻とその <code>run.timer.now()</code> など）に限る。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># A Timestamp: float(t) is seconds, .ns the exact nanoseconds; the difference of</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># two is the seconds between them, a float (negative if the first is earlier).</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">t0</span><span class="p">,</span> <span class="n">t1</span> <span class="o">=</span> <span class="n">Timestamp</span><span class="p">(</span><span class="n">ns</span><span class="o">=</span><span class="mi">1_500_000_000</span><span class="p">),</span> <span class="n">Timestamp</span><span class="p">(</span><span class="n">ns</span><span class="o">=</span><span class="mi">2_000_000_000</span><span class="p">)</span>
@@ -1937,11 +1957,11 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">t_in</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">write</span><span class="p">({</span><span class="n">net</span><span class="o">.</span><span class="n">prev</span><span class="p">:</span> <span class="n">x</span><span class="p">})</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">run</span><span class="o">.</span><span class="n">timer</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">y</span><span class="p">,</span> <span class="n">t_out</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">read_with_time</span><span class="p">(</span><span class="n">net</span><span class="o">.</span><span class="n">next</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">if</span> <span class="n">t_out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">t_out</span> <span class="o">&gt;=</span> <span class="n">t_in</span><span class="p">:</span>  <span class="c1"># y は x を書いた後に送られた</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">t_out</span> <span class="o">-</span> <span class="n">t_in</span><span class="p">)</span>  <span class="c1"># 書いてから y が送られるまでの秒数</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">if</span> <span class="n">t_out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">t_out</span> <span class="o">&gt;=</span> <span class="n">t_in</span><span class="p">:</span>  <span class="c1"># y は x の書き込み後に送信された</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">t_out</span> <span class="o">-</span> <span class="n">t_in</span><span class="p">)</span>  <span class="c1"># x の書き込みから y の送信までの秒数</span>
 </code></pre></div>
-<h2 id="own-timer">実行専用のタイマーと速さ<a class="headerlink" href="#own-timer" title="Permanent link">&para;</a></h2>
-<p><code>mujou.run</code> に <a class="autorefs autorefs-internal" title="Timer" href="../../api/time/#mujou.time.Timer"><code>Timer</code></a> を渡した実行は、そのタイマーの速さを変えても止めても、ほかの実行に響かない（実行を分けるか 1 つにまとめるかは <a href="../groups/#one-or-many">Group</a>）。</p>
+<h2 id="own-timer">実行専用のタイマーと時間倍率<a class="headerlink" href="#own-timer" title="Permanent link">&para;</a></h2>
+<p><code>mujou.run</code> に渡した <a class="autorefs autorefs-internal" title="Timer" href="../../api/time/#mujou.time.Timer"><code>Timer</code></a> の時間倍率を変更したり一時停止したりしても、他の実行には影響しない（実行を分けるか 1 つにまとめるかは <a href="../groups/#one-or-many">Group</a> を参照）。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># A run on a timer of its own, ten times faster than the real time. Pausing this</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># timer (or taking this run's state) stops only this run, not the global timer.</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">timer</span> <span class="o">=</span> <span class="n">Timer</span><span class="p">(</span><span class="n">time_scale</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># starts at 0</span>
@@ -1967,7 +1987,7 @@
 
   
       module-attribute
-  " href="../../api/time/#mujou.time.global_timer"><code>global_timer</code></a> の速さも変えられ、それで走るすべての実行に響く。</p>
+  " href="../../api/time/#mujou.time.global_timer"><code>global_timer</code></a> の時間倍率も変更でき、そのタイマー上で動作するすべての実行に影響する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># The global timer can be scaled too; it then applies to every run on it.</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">global_timer</span><span class="o">.</span><span class="n">set_time_scale</span><span class="p">(</span><span class="mf">5.0</span><span class="p">)</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">start_real</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
@@ -1975,31 +1995,31 @@
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"slept 0.5 s of global time in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_real</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s real"</span><span class="p">)</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">global_timer</span><span class="o">.</span><span class="n">set_time_scale</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="pause">時間を止める<a class="headerlink" href="#pause" title="Permanent link">&para;</a></h2>
+<h2 id="pause">時間の一時停止<a class="headerlink" href="#pause" title="Permanent link">&para;</a></h2>
 <figure class="mujou-diagram">
-<svg viewBox="0 0 640 175" role="img" aria-label="ノードは一定の間隔で更新するが、pause から resume までの間は更新しない。resume の後の最初の dt には、止まっていた時間が入らない">
+<svg viewBox="0 0 640 175" role="img" aria-label="ノードは一定間隔で更新されるが、pause から resume までは停止する。resume 後の最初の dt には停止中の時間が含まれない">
 <rect x="260" y="28" width="160" height="112" style="fill: var(--md-default-fg-color--lightest)"/>
 <text class="mujou-note" x="260" y="20" text-anchor="middle">pause()</text>
 <text class="mujou-note" x="420" y="20" text-anchor="middle">resume()</text>
-<text class="mujou-label" x="340" y="52" text-anchor="middle">時間が止まる</text>
-<text class="mujou-note" x="340" y="70" text-anchor="middle">更新しない・sleep は戻らない</text>
+<text class="mujou-label" x="340" y="52" text-anchor="middle">一時停止中</text>
+<text class="mujou-note" x="340" y="70" text-anchor="middle">更新なし・sleep も返らない</text>
 <text class="mujou-label" x="10" y="104">ノード</text>
 <line class="mujou-lane" x1="90" y1="100" x2="620" y2="100"/>
 <g class="mujou-tick-a"><line x1="100" y1="88" x2="100" y2="112"/><line x1="160" y1="88" x2="160" y2="112"/><line x1="220" y1="88" x2="220" y2="112"/><line x1="450" y1="88" x2="450" y2="112"/><line x1="510" y1="88" x2="510" y2="112"/><line x1="570" y1="88" x2="570" y2="112"/></g>
 <path class="mujou-brace" d="M 222 118 Q 222 126 230 126 L 442 126 Q 450 126 450 118"/>
-<text class="mujou-note" x="336" y="142" text-anchor="middle">次の dt は止まる前と後に経った時間だけ</text>
+<text class="mujou-note" x="336" y="142" text-anchor="middle">次の dt は停止前後の経過時間のみ</text>
 <line class="mujou-axis" x1="90" y1="152" x2="620" y2="152"/>
 <text class="mujou-label" x="620" y="168" text-anchor="end">実時間 →</text>
 </svg>
 </figure>
 
-<p><a class="autorefs autorefs-internal" title="pause" href="../../api/time/#mujou.time.Timer.pause"><code>Timer.pause</code></a> から resume までは、そのタイマーで走るすべての実行が止まる（<code>global_timer.pause()</code> ならグローバルタイマーで走るすべての実行）。
-利用者の pause と、状態の取得のための停止（<a href="../../tutorial/6-save-and-resume/#pause">保存と再開</a>）は別のスイッチ。</p>
+<p><a class="autorefs autorefs-internal" title="pause" href="../../api/time/#mujou.time.Timer.pause"><code>Timer.pause</code></a> から <code>resume</code> までの間、そのタイマーを使うすべての実行が停止する（<code>global_timer.pause()</code> ならグローバルタイマーを使うすべての実行）。
+ユーザーによる一時停止と、状態取得のための停止（<a href="../../tutorial/6-save-and-resume/#pause">保存と再開</a>）は独立したスイッチとして扱われる。</p>
 <div class="admonition warning">
-<p class="admonition-title">一時停止は状態の取得と観測のためのもの</p>
-<p>学習の手順の一部にしない。</p>
+<p class="admonition-title">一時停止は状態取得と観測専用</p>
+<p>ネットワークの学習手順の一部にしない。</p>
 </div>
-<h3 id="multi-run-state">複数の実行の状態を同じ時刻で取得する<a class="headerlink" href="#multi-run-state" title="Permanent link">&para;</a></h3>
+<h3 id="multi-run-state">複数の実行の状態を同時刻で取得する<a class="headerlink" href="#multi-run-state" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Two runs on the global timer, such as two agents that should be saved together.</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># Taken one after the other, the second state would be of a later time; pausing</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># the timer they share stops both at one time T.</span>
@@ -2022,7 +2042,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">global_timer</span><span class="o">.</span><span class="n">pause</span><span class="p">()</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">tree_a</span> <span class="o">=</span> <span class="n">run_a</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">tree_b</span> <span class="o">=</span> <span class="n">run_b</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">global_timer</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>  <span class="c1"># 途中で例外が出ると、時間が止まったまま</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">global_timer</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>  <span class="c1"># 途中で例外が発生すると停止したままになる</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2031,18 +2051,13 @@
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">tree_a</span> <span class="o">=</span> <span class="n">run_a</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">tree_b</span> <span class="o">=</span> <span class="n">run_b</span><span class="o">.</span><span class="n">state_dict</span><span class="p">()</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">finally</span><span class="p">:</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">global_timer</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>  <span class="c1"># 例外でも必ず再開する</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">global_timer</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>  <span class="c1"># 例外発生時も確実に再開する</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 <h2 id="restored-timer">再開した実行のタイマー<a class="headerlink" href="#restored-timer" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    G["global_timer で走る a と b&lt;br/&gt;時刻 T で状態を取得"] --&gt; TA["tree_a（時刻 T）"]
-    G --&gt; TB2["tree_b（時刻 T）"]
-    TA --&gt;|"mujou.run(a2, state=tree_a)"| RA["新しい Timer&lt;br/&gt;T から進む"]
-    TB2 --&gt;|"mujou.run(b2, state=tree_b)"| RB["別の新しい Timer&lt;br/&gt;T から進む"]
-    RA -.-|"少しずつずれる。一方を止めても他方は止まらない"| RB</code></pre>
+<p>同じ時刻 T で取得した状態から 2 つの実行をそれぞれ再開しても、呼び出しごとに別々の <code>Timer</code> が作られて時刻 T から進む。両者の時間軸は徐々にずれ、一方を停止しても他方は止まらない。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># A run restored from one of them goes on from T on a timer of its own: the</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="c1"># global timer does not go back.</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="n">saved</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -2059,7 +2074,7 @@
 <a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>    <span class="sa">f</span><span class="s2">"its dt summed to </span><span class="si">{</span><span class="n">at_save</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> s at the save, </span><span class="si">{</span><span class="n">restored</span><span class="o">.</span><span class="n">elapsed</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> s now"</span>
 <a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="p">)</span>
 </code></pre></div>
-<p>再開後も 1 本の時間軸に載せたい実行は、最初から <a class="autorefs autorefs-internal" title="mujou.Group" href="../../api/network/#mujou.Group"><code>Group</code></a> で 1 つの実行として走らせる（<code>mujou.run(Group(a=a, b=b))</code>。1 つの実行の木は 1 つのタイマーに復元される）。</p>
+<p>再開後も 1 本の時間軸を保ちたい場合は、最初から <a class="autorefs autorefs-internal" title="mujou.Group" href="../../api/network/#mujou.Group"><code>Group</code></a> で 1 つにまとめて実行する（<code>mujou.run(Group(a=a, b=b))</code>。1 つの実行の状態ツリーは 1 つのタイマーに復元される）。</p>
 
 
 

@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -989,7 +989,7 @@
   <a href="#typing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        型の注釈
+        型注釈
       
     </span>
   </a>
@@ -1005,7 +1005,7 @@
   <a href="#connect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        つなぐ
+        Port の接続
       
     </span>
   </a>
@@ -1028,7 +1028,7 @@
   <a href="#per-channel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        相手ごとに扱いを変える
+        接続相手ごとに扱いを変える
       
     </span>
   </a>
@@ -1044,7 +1044,7 @@
   <a href="#send-to" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1 つの Channel に送る
+        1 つの Channel に送信する
       
     </span>
   </a>
@@ -1055,7 +1055,7 @@
   <a href="#new-or-reread" class="md-nav__link">
     <span class="md-ellipsis">
       
-        新しい値か読み直しか
+        新しい値か再読み取りか
       
     </span>
   </a>
@@ -1775,7 +1775,7 @@
   <a href="#typing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        型の注釈
+        型注釈
       
     </span>
   </a>
@@ -1791,7 +1791,7 @@
   <a href="#connect" class="md-nav__link">
     <span class="md-ellipsis">
       
-        つなぐ
+        Port の接続
       
     </span>
   </a>
@@ -1814,7 +1814,7 @@
   <a href="#per-channel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        相手ごとに扱いを変える
+        接続相手ごとに扱いを変える
       
     </span>
   </a>
@@ -1830,7 +1830,7 @@
   <a href="#send-to" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1 つの Channel に送る
+        1 つの Channel に送信する
       
     </span>
   </a>
@@ -1841,7 +1841,7 @@
   <a href="#new-or-reread" class="md-nav__link">
     <span class="md-ellipsis">
       
-        新しい値か読み直しか
+        新しい値か再読み取りか
       
     </span>
   </a>
@@ -1874,42 +1874,42 @@
 <thead>
 <tr>
 <th>種類</th>
-<th>相手</th>
-<th><code>recv()</code> が返すもの</th>
+<th>接続相手</th>
+<th><code>recv()</code> の戻り値</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a class="autorefs autorefs-internal" title="mujou.Port" href="../../api/node-and-ports/#mujou.Port"><code>Port</code></a></td>
-<td>受け取るなら 1 つまで。送るだけならいくつでも</td>
+<td>受信する場合は最大 1 つ、送信専用なら任意数</td>
 <td>値</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="mujou.MultiPort" href="../../api/node-and-ports/#mujou.MultiPort"><code>MultiPort</code></a></td>
-<td>同じ役割の相手をいくつでも</td>
-<td><code>connect</code> の順の <code>dict[Channel, 値]</code></td>
+<td>同じ役割の接続相手を任意数</td>
+<td><code>connect</code> 順の <code>dict[Channel, 値]</code></td>
 </tr>
 </tbody>
 </table>
-<p>役割の違う入力（入力と教師信号、予測と誤差など）は、役割の分かる名前の別々の <code>Port</code> で受ける。<code>MultiPort</code> は、ノードが同じように束ねる同じ役割の相手のためのもの。</p>
+<p>役割の異なる入力（入力と教師信号、予測と誤差など）は、役割に応じた名前の別個の <code>Port</code> で受ける。<code>MultiPort</code> は、ノードが同じ方法で集約する同一役割の接続相手に使う。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">避ける</label><label for="__tabbed_1_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Bad</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">prev</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>  <span class="c1"># クラス属性: クラス文が TypeError</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">prev</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>  <span class="c1"># クラス属性はクラス定義時に TypeError</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">),</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)]</span>  <span class="c1"># リスト: 実行が TypeError</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">inputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">),</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)]</span>  <span class="c1"># リストは実行時に TypeError</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Good</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>  <span class="c1"># Port はこの後に宣言する</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>  <span class="c1"># 1 つずつ属性に代入する</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">a</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>  <span class="c1"># 1 つずつ属性に代入</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">many</span> <span class="o">=</span> <span class="n">MultiPort</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>  <span class="c1"># 同じ役割の相手をいくつでも</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">many</span> <span class="o">=</span> <span class="n">MultiPort</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">VECTOR</span><span class="p">)</span>  <span class="c1"># 同じ役割の接続相手を任意数</span>
 </code></pre></div>
 </div>
 </div>
@@ -1919,14 +1919,14 @@
 <thead>
 <tr>
 <th>spec</th>
-<th>使いどころ</th>
+<th>用途</th>
 <th>初期値</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a class="autorefs autorefs-internal" title="mujou.TensorSpec" href="../../api/node-and-ports/#mujou.TensorSpec"><code>TensorSpec</code></a></td>
-<td>活動や誤差のようなテンソル 1 つ</td>
+<td>活動や誤差などの単一テンソル</td>
 <td>ゼロ</td>
 </tr>
 <tr>
@@ -1936,14 +1936,14 @@
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="mujou.DictSpec" href="../../api/node-and-ports/#mujou.DictSpec"><code>DictSpec</code></a></td>
-<td>入力とその目標のように一緒に届けたい値の組（<code>TypedDict</code>）</td>
+<td>入力と目標のように同時に届ける値の組（<code>TypedDict</code>）</td>
 <td>キーごとの初期値</td>
 </tr>
 </tbody>
 </table>
-<p>回数・フラグ・時刻はテンソルに包まず、スカラーの spec で Python のスカラーとして運ぶ。受け取る側は <code>int(...)</code> で取り出さずにそのまま使える。</p>
+<p>回数・フラグ・時刻はテンソルに格納せず、スカラー spec で Python スカラーとして送受信する。受信側は <code>int(...)</code> で取り出さずにそのまま使える。</p>
 <h3 id="pairs">組になる値は DictSpec で<a class="headerlink" href="#pairs" title="Permanent link">&para;</a></h3>
-<p>2 つの Port の値は別々に届くので、読む側は一方の新しい値ともう一方の古い値を組にして読むことがある。入力とその目標のように組になる値は 1 つの <code>DictSpec</code> にまとめれば、dict 全体が一度に届く。</p>
+<p>2 つの Port の値は別々に届くため、一方の新しい値ともう一方の古い値を組み合わせて読むことがある。入力と目標のように組で扱う値は 1 つの <code>DictSpec</code> にまとめれば dict 全体が一度に届く。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Sample</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">x</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">y</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
@@ -1951,23 +1951,23 @@
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">SAMPLE</span> <span class="o">=</span> <span class="n">DictSpec</span><span class="p">(</span><span class="n">Sample</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="n">TensorSpec</span><span class="p">((</span><span class="mi">32</span><span class="p">,</span> <span class="mi">4</span><span class="p">)),</span> <span class="n">y</span><span class="o">=</span><span class="n">TensorSpec</span><span class="p">((</span><span class="mi">32</span><span class="p">,</span> <span class="mi">2</span><span class="p">)))</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">send</span><span class="o">=</span><span class="n">SAMPLE</span><span class="p">)</span>  <span class="c1"># 送る側: self.next.send({"x": x, "y": y})</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="bp">self</span><span class="o">.</span><span class="n">prev</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">SAMPLE</span><span class="p">)</span>  <span class="c1"># 受け取る側: sample = self.prev.recv(); sample["x"]</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">send</span><span class="o">=</span><span class="n">SAMPLE</span><span class="p">)</span>  <span class="c1"># 送信側: self.next.send({"x": x, "y": y})</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="bp">self</span><span class="o">.</span><span class="n">prev</span> <span class="o">=</span> <span class="n">Port</span><span class="p">(</span><span class="n">recv</span><span class="o">=</span><span class="n">SAMPLE</span><span class="p">)</span>  <span class="c1"># 受信側: sample = self.prev.recv(); sample["x"]</span>
 </code></pre></div>
-<h3 id="typing">型の注釈<a class="headerlink" href="#typing" title="Permanent link">&para;</a></h3>
-<p>Port の型は型検査器が spec から推論する。注釈は補助関数の引数など要るときだけ <code>Port[S, R]</code>・<code>MultiPort[S, R]</code>（<code>S</code> を送り <code>R</code> を受け取る）と書き、省いた向きは <code>Never</code> になる（何も送らない Port の <code>send</code> は型検査器が拒む）。任意の spec を受け取る関数は <a class="autorefs autorefs-internal" title="mujou.MessageSpec" href="../../api/node-and-ports/#mujou.MessageSpec"><code>MessageSpec</code></a> で注釈する。</p>
+<h3 id="typing">型注釈<a class="headerlink" href="#typing" title="Permanent link">&para;</a></h3>
+<p>Port の型は型チェッカーが spec から推論する。ヘルパー関数の引数など必要な場合のみ <code>Port[S, R]</code> や <code>MultiPort[S, R]</code>（<code>S</code> が送信、<code>R</code> が受信）と注釈する。省略した方向は <code>Never</code> になり、送信しない Port への <code>send</code> は型チェッカーが拒否する。任意の spec を受け取る関数は <a class="autorefs autorefs-internal" title="mujou.MessageSpec" href="../../api/node-and-ports/#mujou.MessageSpec"><code>MessageSpec</code></a> で注釈する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">mean_of</span><span class="p">(</span><span class="n">port</span><span class="p">:</span> <span class="n">MultiPort</span><span class="p">[</span><span class="n">Never</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">port</span><span class="o">.</span><span class="n">recv</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 </code></pre></div>
-<h2 id="connect">つなぐ<a class="headerlink" href="#connect" title="Permanent link">&para;</a></h2>
-<p><a class="autorefs autorefs-internal" title="connect" href="../../api/node-and-ports/#mujou.Port.connect"><code>connect</code></a> でつなぐのは Port 同士だけで、ノードとネットワークは <code>connect</code> を持たない。ノードは入出力が多いので、つなぐ 2 つの Port を両方書けば経路が読める。
-循環（<code>mujou.pc</code> のノードは両方向の Port でそうしている）も、同じノードの Port 同士もつないでよい。実行する木の外の Port とつながっていると <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> が <code>ValueError</code> を送出する。</p>
+<h2 id="connect">Port の接続<a class="headerlink" href="#connect" title="Permanent link">&para;</a></h2>
+<p><a class="autorefs autorefs-internal" title="connect" href="../../api/node-and-ports/#mujou.Port.connect"><code>connect</code></a> は Port 同士のみを接続し、ノードとネットワークは <code>connect</code> を持たない。ノードは入出力を多く持つ場合があるため、両方の Port を明記すると経路が読みやすい。
+循環（<code>mujou.pc</code> のノードは双方向 Port で循環を作る）や同一ノードの Port 同士の接続も可能。実行対象のツリー外の Port と接続されている場合、<a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> は <code>ValueError</code> を送出する。</p>
 <h2 id="fan-out">fan-out と合流<a class="headerlink" href="#fan-out" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     IN(["入力 x"]) --&gt; SH["shift&lt;br/&gt;x + 1"]
     SH --&gt;|"同じ値を両方へ"| D["double&lt;br/&gt;2x"]
     SH --&gt; SQ["square&lt;br/&gt;x²"]
-    D --&gt; SUM["sum（MultiPort）&lt;br/&gt;Channel ごとの最新の値を足す"]
+    D --&gt; SUM["sum（MultiPort）&lt;br/&gt;Channel ごとの最新値を加算"]
     SQ --&gt; SUM
     SUM --&gt; OUT(["出力 y = 2(x + 1) + (x + 1)²"])</code></pre>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Apply</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
@@ -2015,16 +2015,16 @@
 <a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">square</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sum</span><span class="o">.</span><span class="n">prev</span><span class="p">)</span>
 <a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shift</span><span class="o">.</span><span class="n">prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sum</span><span class="o">.</span><span class="n">next</span>
 </code></pre></div>
-<p>値をどう束ねるか（足す、平均する、相手ごとに重みを掛ける）は受け取るノードが決める。</p>
-<h3 id="per-channel">相手ごとに扱いを変える<a class="headerlink" href="#per-channel" title="Permanent link">&para;</a></h3>
-<p>相手ごとに扱いを変えるときは、<code>connect</code> が返した Channel を受け取るノードの属性に持たせ、<code>recv()</code> の dict のキーにする。</p>
+<p>値の集約方法（加算、平均、接続相手ごとの重み付け）は受信側ノードが決める。</p>
+<h3 id="per-channel">接続相手ごとに扱いを変える<a class="headerlink" href="#per-channel" title="Permanent link">&para;</a></h3>
+<p>接続相手ごとに扱いを変える場合は、<code>connect</code> が返した Channel を受信側ノードの属性に保持し、<code>recv()</code> が返す dict のキーとして使う。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># ネットワーク</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">sum</span><span class="o">.</span><span class="n">from_double</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">double</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sum</span><span class="o">.</span><span class="n">prev</span><span class="p">)</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># 受け取るノード（sum）</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># 受信ノード（sum）</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev</span><span class="o">.</span><span class="n">recv</span><span class="p">()[</span><span class="bp">self</span><span class="o">.</span><span class="n">from_double</span><span class="p">]</span>
 </code></pre></div>
-<h2 id="send-to">1 つの Channel に送る<a class="headerlink" href="#send-to" title="Permanent link">&para;</a></h2>
+<h2 id="send-to">1 つの Channel に送信する<a class="headerlink" href="#send-to" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
     IN(["入力 x"]) --&gt; SP["split（MultiPort）"]
     SP --&gt;|"send_to(plus, x)"| P["pos&lt;br/&gt;relu"]
@@ -2067,11 +2067,11 @@
 <a id="__codelineno-6-33" name="__codelineno-6-33" href="#__codelineno-6-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">neg</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sum</span><span class="o">.</span><span class="n">prev</span><span class="p">)</span>
 <a id="__codelineno-6-34" name="__codelineno-6-34" href="#__codelineno-6-34"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="o">.</span><span class="n">prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sum</span><span class="o">.</span><span class="n">next</span>
 </code></pre></div>
-<p><a class="autorefs autorefs-internal" title="send_to" href="../../api/node-and-ports/#mujou.MultiPort.send_to"><code>send_to</code></a> に渡す Channel は、ネットワークが <code>connect</code> の戻り値をノードの属性に代入して渡す。Channel を持つ属性は状態に入らない。</p>
+<p><a class="autorefs autorefs-internal" title="send_to" href="../../api/node-and-ports/#mujou.MultiPort.send_to"><code>send_to</code></a> に指定する Channel は、ネットワークが <code>connect</code> の戻り値をノードの属性へ代入して保持させる。Channel を保持する属性は状態に含まれない。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">避ける</label><label for="__tabbed_2_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># connect の順を入れ替えると、エラーも出ずに plus と minus が入れ替わる</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># connect の順を変えると、エラーを出さずに plus と minus が入れ替わる</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="o">.</span><span class="n">plus</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="o">.</span><span class="n">minus</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">split</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">channels</span>
 </code></pre></div>
 </div>
@@ -2082,12 +2082,12 @@
 </div>
 </div>
 </div>
-<h2 id="new-or-reread">新しい値か読み直しか<a class="headerlink" href="#new-or-reread" title="Permanent link">&para;</a></h2>
+<h2 id="new-or-reread">新しい値か再読み取りか<a class="headerlink" href="#new-or-reread" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">value</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev</span><span class="o">.</span><span class="n">recv_with_time</span><span class="p">()</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">t</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_t</span><span class="p">:</span>  <span class="c1"># 前回から新しい値が届いた</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">t</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_t</span><span class="p">:</span>  <span class="c1"># 前回の読み取り以降に新しい値が届いた</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">last_t</span> <span class="o">=</span> <span class="n">t</span>
 </code></pre></div>
-<p>送り手が最初に送るまで、<a class="autorefs autorefs-internal" title="recv_with_time" href="../../api/node-and-ports/#mujou.Port.recv_with_time"><code>recv_with_time</code></a> は初期値と時刻 <code>None</code> を返す。ホストが書く Port の初期値は <a href="../host-io/#initial-values">初期値</a> にある。</p>
+<p>送信側が最初の値を送信するまで、<a class="autorefs autorefs-internal" title="recv_with_time" href="../../api/node-and-ports/#mujou.Port.recv_with_time"><code>recv_with_time</code></a> は初期値と時刻 <code>None</code> を返す。ホストが書き込む Port の初期値については <a href="../host-io/#initial-values">初期値</a> を参照。</p>
 
 
 

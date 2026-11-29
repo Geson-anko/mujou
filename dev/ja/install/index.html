@@ -577,7 +577,7 @@
   <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        必要なもの
+        動作要件
       
     </span>
   </a>
@@ -610,7 +610,7 @@
   <a href="#check" class="md-nav__link">
     <span class="md-ellipsis">
       
-        動作を確かめる
+        動作を確認する
       
     </span>
   </a>
@@ -732,7 +732,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -816,7 +816,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1669,7 +1669,7 @@
   <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        必要なもの
+        動作要件
       
     </span>
   </a>
@@ -1702,7 +1702,7 @@
   <a href="#check" class="md-nav__link">
     <span class="md-ellipsis">
       
-        動作を確かめる
+        動作を確認する
       
     </span>
   </a>
@@ -1730,18 +1730,13 @@
 
 
 <h1 id="-インストール">📦 インストール<a class="headerlink" href="#-インストール" title="Permanent link">&para;</a></h1>
-<pre class="mermaid"><code>flowchart LR
-    Q{"サンプルを動かす？&lt;br&gt;mujou を開発する？"}
-    Q --&gt;|"いいえ"| P["PyPI からインストール&lt;br&gt;uv add / pip install"]
-    Q --&gt;|"はい"| S["ソースからビルド&lt;br&gt;git clone → uv sync"]
-    P --&gt; C["動作を確かめる"]
-    S --&gt; C</code></pre>
-<h2 id="requirements">必要なもの<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<p>通常の利用は <a href="#pypi">PyPI からインストール</a> し、サンプルの実行や mujou の開発には <a href="#source">ソースからビルド</a> する。</p>
+<h2 id="requirements">動作要件<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>もの</th>
-<th>条件</th>
+<th>要件</th>
+<th>詳細</th>
 <th>PyPI から</th>
 <th>ソースから</th>
 </tr>
@@ -1750,26 +1745,26 @@
 <tr>
 <td>Python</td>
 <td>3.14 以上。free-threaded 版の 3.14t を推奨、GIL ありも可（<a href="../topics/threads-and-devices/#workers">理由</a>）</td>
-<td>要る</td>
-<td>要る</td>
+<td>必要</td>
+<td>必要</td>
 </tr>
 <tr>
 <td>PyTorch</td>
-<td>mujou の依存として自動でインストールされる。CPU 版・別の CUDA 版は <a href="https://pytorch.org/get-started/locally/">PyTorch のインストールの手引き</a>に従う</td>
+<td>mujou の依存パッケージとして自動インストール。CPU 版や別の CUDA 版は <a href="https://pytorch.org/get-started/locally/">PyTorch インストールガイド</a> に従う</td>
 <td>自動</td>
 <td>自動</td>
 </tr>
 <tr>
 <td>Rust</td>
-<td>1.85 以上を <a href="https://rustup.rs/">rustup</a> でインストール。ソースからのビルド用</td>
-<td>wheel の無いプラットフォームだけ</td>
-<td>要る</td>
+<td>1.85 以上を <a href="https://rustup.rs/">rustup</a> でインストール。ソースビルド用</td>
+<td>wheel がないプラットフォームのみ</td>
+<td>必要</td>
 </tr>
 <tr>
 <td>uv</td>
-<td><a href="https://docs.astral.sh/uv/">uv</a>。ソースからのビルド用</td>
-<td><code>uv add</code> を使うなら</td>
-<td>要る</td>
+<td><a href="https://docs.astral.sh/uv/">uv</a>。ソースビルド用</td>
+<td><code>uv add</code> 使用時</td>
+<td>必要</td>
 </tr>
 </tbody>
 </table>
@@ -1777,7 +1772,7 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">uv</label><label for="__tabbed_1_2">pip</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>uv のプロジェクトで:</p>
+<p>uv プロジェクト内で:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>mujou
 </code></pre></div>
 </div>
@@ -1788,7 +1783,7 @@
 </div>
 </div>
 </div>
-<p>wheel を公開しているプラットフォーム（ビルドは要らない）:</p>
+<p>wheel を公開しているプラットフォーム（ビルド不要）:</p>
 <table>
 <thead>
 <tr>
@@ -1815,15 +1810,15 @@
 </tr>
 </tbody>
 </table>
-<p>依存ではマイナーバージョンを固定し、上げる前に <a href="../changelog/">変更履歴</a> を読む。</p>
+<p>依存関係ではマイナーバージョンを固定し、バージョンを上げる前に <a href="../changelog/">変更履歴</a> を確認する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"mujou~=0.1.0"</span><span class="p">]</span>
 </code></pre></div>
 <h2 id="source">ソースからビルドする<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Geson-anko/mujou.git
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>mujou
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>uv<span class="w"> </span>sync<span class="w">  </span><span class="c1"># .venv/ を作り、依存（サンプルが使う numpy なども）を入れ、Rust のコアをビルドする</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>uv<span class="w"> </span>sync<span class="w">  </span><span class="c1"># .venv/ を作成し、依存パッケージ（サンプル用の numpy 等）をインストールして Rust コアをビルドする</span>
 </code></pre></div>
-<p>使う Python は <code>uv sync</code> の引数で選ぶ。</p>
+<p>使用する Python は <code>uv sync</code> の引数で指定する。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">3.14t（free-threaded、既定）</label><label for="__tabbed_2_2">3.14（GIL あり）</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -1836,20 +1831,20 @@
 </div>
 </div>
 </div>
-<h2 id="check">動作を確かめる<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<h2 id="check">動作を確認する<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">uv</label><label for="__tabbed_3_2">pip</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mujou; print(mujou.__version__)"</span><span class="w">  </span><span class="c1"># 0.1.0 のようなバージョンを表示する</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mujou; print(mujou.__version__)"</span><span class="w">  </span><span class="c1"># バージョン（例: 0.1.0）を表示</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mujou; print(mujou.__version__)"</span><span class="w">  </span><span class="c1"># 0.1.0 のようなバージョンを表示する</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import mujou; print(mujou.__version__)"</span><span class="w">  </span><span class="c1"># バージョン（例: 0.1.0）を表示</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>最初のプログラムは <a href="../tutorial/1-run/#program">1. ネットワークを走らせる</a> で走らせる。</p>
+<p>最初のプログラムは <a href="../tutorial/1-run/#program">1. ネットワークを実行する</a> で実行する。</p>
 
 
 

@@ -2127,15 +2127,6 @@ For how to use it, see <a href="../../tutorial/5-learn-with-pc/">5. Learn with P
 </table>
 <p><code>Layer</code> and <code>Output</code> combine <code>LearnClock</code>, <code>functional</code> and an optimizer, so the same parts make nodes that <code>Layer</code> cannot express, such as a node with two inputs (<a href="../pc/#own-node">Nodes of your own</a>).</p>
 <h2 id="messages">Connections and what flows<a class="headerlink" href="#messages" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    H1["Host"] --&gt;|"Sample"| I["Input"]
-    I --&gt;|"Activity"| L0["Layer"]
-    L0 --&gt;|"Activity"| L1["Layer"]
-    L1 --&gt;|"Activity"| O["Output"]
-    O --&gt;|"Prediction"| H2["Host"]
-    O -.-&gt;|"g_in (back)"| L1
-    L1 -.-&gt;|"g_in (back)"| L0
-    L0 -.-&gt;|"g_in (Input does not read it)"| I</code></pre>
 <table>
 <thead>
 <tr>
@@ -2366,11 +2357,7 @@ The default period is <a class="autorefs autorefs-internal" title="period
       dataclass
   " href="../../api/pc/#mujou.pc.TimeConstants"><code>TimeConstants</code></a> holds the time constants of <code>r</code> and <code>lam</code> in seconds; the time constant of the weights belongs to the optimizer. How it relates to <code>tau.h</code> is in <a href="../pc/#choose-time-constants">Choosing the time constants</a>, and how long the credit takes to come back in <a href="../pc/#credit">The credit round trip</a>.</p>
 <h2 id="optimizer">Optimizers<a class="headerlink" href="#optimizer" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    S["pc.optim.AdamW(...)&lt;br/&gt;setting, no state"] --&gt;|"bind(params)"| B0["Layer 0: bound optimizer&lt;br/&gt;m, v, c_m, c_v"]
-    S --&gt;|"bind(params)"| B1["Layer 1: bound optimizer&lt;br/&gt;m, v, c_m, c_v"]
-    S --&gt;|"bind(params)"| B2["Output: bound optimizer&lt;br/&gt;m, v, c_m, c_v"]</code></pre>
-<p>An optimizer moves the weights as a flow in time, and each step moves it by the <code>elapsed</code> seconds the step covers, so how often a node learns does not change how fast its weights move per second.</p>
+<p>An optimizer setting such as <code>pc.optim.AdamW(...)</code> holds no state of its own; each layer calls <code>bind(params)</code> to create a bound optimizer with its own state (<code>m</code>, <code>v</code>, <code>c_m</code>, <code>c_v</code> for <code>AdamW</code>). An optimizer moves the weights as a flow in time, and each step moves it by the <code>elapsed</code> seconds the step covers, so how often a node learns does not change how fast its weights move per second.</p>
 <figure class="mujou-diagram">
 <svg viewBox="0 0 640 220" role="img" aria-label="The mass c_m over time. With τ_m = 0.1 s, c_m = 1 − e^(−t/τ_m). Two steps of 0.05 s and one step of 0.1 s both reach 0.632 at 0.1 s. Counting steps with β fixed for 0.05 s, one step of 0.1 s gives 0.393">
 <line class="mujou-axis" x1="80" y1="180" x2="580" y2="180"/>

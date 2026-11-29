@@ -1735,8 +1735,7 @@
 <h1 id="-pc-alm-benchmarks">📊 PC-ALM Benchmarks<a class="headerlink" href="#-pc-alm-benchmarks" title="Permanent link">&para;</a></h1>
 <p><code>examples/mnist/</code> and <code>examples/cifar10/</code> learn with a <a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> and compare it with BP from the same initial weights on the same batches; below are the results, and how the way the network is cut and <code>cuda_graph</code> affect the speed.</p>
 <h2 id="mnist">MNIST<a class="headerlink" href="#mnist" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    I["input&lt;br/&gt;784"] --&gt; L0["layer0&lt;br/&gt;784 → 256, ReLU"] --&gt; L1["layer1&lt;br/&gt;256 → 256, ReLU"] --&gt; O["output&lt;br/&gt;256 → 10&lt;br/&gt;cross-entropy"]</code></pre>
+<p>Architecture: <code>input</code> (784) → <code>layer0</code> (256, ReLU) → <code>layer1</code> (256, ReLU) → <code>output</code> (10, cross-entropy)</p>
 <table>
 <thead>
 <tr>
@@ -1889,12 +1888,7 @@
 </table>
 <p><code>data.py</code>, <code>metrics.py</code> and <code>bp.py</code> do not depend on <code>mujou.pc</code>: the data are plain tensors, and the BP baseline is plain PyTorch.</p>
 <h2 id="cifar-10">CIFAR-10<a class="headerlink" href="#cifar-10" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    I["input"] --&gt; L0
-    subgraph R["ResNet-20 (on CUDA)"]
-        direction LR
-        L0["layer0&lt;br/&gt;stem and first stage"] --&gt; L1["layer1&lt;br/&gt;second stage"] --&gt; L2["layer2&lt;br/&gt;third stage"] --&gt; O["output&lt;br/&gt;head"]
-    end</code></pre>
+<p>Architecture (ResNet-20, 5 nodes): <code>input</code> → <code>layer0</code> (stem and first stage) → <code>layer1</code> (second stage) → <code>layer2</code> (third stage) → <code>output</code> (head), with <code>layer0</code> through <code>output</code> on CUDA.</p>
 <table>
 <thead>
 <tr>

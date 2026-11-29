@@ -719,7 +719,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -803,7 +803,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1718,16 +1718,6 @@
 <p>mujou はまだ開発の初期段階にある。API は予告なく変わることがある。</p>
 </div>
 <h2 id="continual">学び続けるネットワーク<a class="headerlink" href="#continual" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TB
-    subgraph T["従来の機械学習"]
-        direction LR
-        T1["学習（エポックを繰り返す）"] --&gt; T2["重みを固定"] --&gt; T3["推論"]
-    end
-    subgraph M["mujou"]
-        direction LR
-        M1["入力"] --&gt; M2["ネットワーク（推論と学習を同時に）"] --&gt; M3["出力"]
-        M2 --&gt;|"重みが変わり続ける"| M2
-    end</code></pre>
 <p>名前は「諸行無常」の「無常」（常が無いこと）から取った。ストリームから学び続けて常に変わり続ける機械を作り、リアルタイム処理やロボティクスのように動きながら学ぶ用途を狙う。</p>
 <p>次のプログラムでは、PC-ALM のノードの鎖（学ぶノードは 3 つ）が動き続けたまま、流れてくるバッチごとに、まずそのバッチを予測してからそのバッチで回帰を学ぶ（読み解きは <a href="tutorial/5-learn-with-pc/">5. PC-ALM で学習する</a>）。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">SHOWN</span> <span class="o">=</span> <span class="mf">0.032</span>  <span class="c1"># seconds of the run's timer each batch is shown</span>

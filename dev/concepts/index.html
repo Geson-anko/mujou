@@ -1970,15 +1970,6 @@
 </tbody>
 </table>
 <p>The node class, not a setting, decides how much computation one node holds (one layer, several layers, or a whole model); put layers that should learn together by backpropagation in one node class.</p>
-<pre class="mermaid"><code>flowchart LR
-    subgraph N1["Node 1 (two layers learning together by BP; synchronous inside)"]
-        direction LR
-        L1["Linear"] --&gt; R["ReLU"] --&gt; L2["Linear"]
-    end
-    subgraph N2["Node 2"]
-        L3["Linear"]
-    end
-    N1 -. "message (asynchronous)" .-&gt; N2</code></pre>
 <details class="question">
 <summary>Why does a node hold no loop?</summary>
 <p>Mujou runs many nodes on a few worker threads. When a node holds only one update, Mujou decides when and on which thread to call it. That is also what lets it stop every node to take the state, and lets a test update the nodes one step at a time.</p>
@@ -2006,17 +1997,11 @@
 <p>Use a <a class="autorefs autorefs-internal" title="mujou.Port" href="../api/node-and-ports/#mujou.Port"><code>Port</code></a> to receive from one peer (it may send to any number), and a <a class="autorefs autorefs-internal" title="mujou.MultiPort" href="../api/node-and-ports/#mujou.MultiPort"><code>MultiPort</code></a> to gather peers of one role (<a href="../topics/ports/#kinds">Kinds of port</a>).</p>
 <h2 id="networks">Networks and paths<a class="headerlink" href="#networks" title="Permanent link">&para;</a></h2>
 <p>A <a class="autorefs autorefs-internal" title="mujou.Network" href="../api/network/#mujou.Network"><code>Network</code></a> is a container: you assign nodes to its attributes and <code>connect</code> their ports. It runs nothing itself. Assign a child's port to the network's own attribute (<code>prev</code> and <code>next</code> by convention), and the network connects from outside like a node (code in <a href="../tutorial/1-run/#network">Network</a>).</p>
-<pre class="mermaid"><code>flowchart TB
-    subgraph net["mujou.run(Classifier())"]
-        R["Classifier (root)"] --&gt;|body| B["Stack"]
-        R --&gt;|head| H["Head&lt;br/&gt;path head"]
-        B --&gt;|l1| L1["Hidden&lt;br/&gt;path body.l1"]
-        B --&gt;|l2| L2["Hidden&lt;br/&gt;path body.l2"]
-    end
-    subgraph one["mujou.run(Head())"]
-        N["Head (root node)&lt;br/&gt;path #quot;#quot;"]
-    end</code></pre>
-<p>Paths are the keys of the state tree (for renaming an attribute, see <a href="../tutorial/6-save-and-resume/#restore">When you resume</a>).</p>
+<p>Each node gets a path made of the attribute names from the root joined by <code>.</code>; paths are the keys of the state tree (for renaming an attribute, see <a href="../tutorial/6-save-and-resume/#restore">When you resume</a>).</p>
+<ul>
+<li><code>mujou.run(Classifier())</code>: a direct attribute <code>head</code> has path <code>"head"</code>, and <code>l1</code> inside a nested <code>body</code> has path <code>"body.l1"</code></li>
+<li><code>mujou.run(Head())</code>: a single node run as the root has path <code>""</code></li>
+</ul>
 <p>To put several networks side by side in one run, use a <a class="autorefs autorefs-internal" title="mujou.Group" href="../api/network/#mujou.Group"><code>Group</code></a> (<a href="../topics/groups/">Groups</a>).</p>
 <h2 id="time">Time<a class="headerlink" href="#time" title="Permanent link">&para;</a></h2>
 <figure class="mujou-diagram">

@@ -1935,13 +1935,6 @@
 <h1 id="-pc-alm">🧠 PC-ALM<a class="headerlink" href="#-pc-alm" title="Permanent link">&para;</a></h1>
 <p><code>mujou.pc</code> splits a PyTorch model into nodes and learns it with PC-ALM (Augmented Lagrangian Predictive Coding, <a href="https://pub.sakana.ai/pc-alm/">https://pub.sakana.ai/pc-alm/</a>). How it works is in <a href="../pc-concepts/">How mujou.pc Works</a> and how to use it in <a href="../../tutorial/5-learn-with-pc/">5. Learn with PC-ALM</a>; this page covers how to choose the values.</p>
 <h2 id="nodes">The nodes<a class="headerlink" href="#nodes" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    H1["Host"] --&gt;|"Sample"| I["input&lt;br/&gt;pc.Input"]
-    subgraph C["pc.Chain(m0, m1, m2)"]
-        direction LR
-        I --&gt; L0["layer0&lt;br/&gt;pc.Layer(m0)"] --&gt; L1["layer1&lt;br/&gt;pc.Layer(m1)"] --&gt; O["output&lt;br/&gt;pc.Output(m2)"]
-    end
-    O --&gt;|"Prediction"| H2["Host"]</code></pre>
 <p>The child names <code>input</code>, <code>layer0</code>, …, <code>output</code> of a <a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> are also the paths in <code>run.state_dict()</code>.</p>
 <h3 id="build-by-hand">Building the nodes one by one<a class="headerlink" href="#build-by-hand" title="Permanent link">&para;</a></h3>
 <p><code>pc.Chain</code> runs every node on the same period. For a different period per node, or a shape other than a chain, build <code>pc.Input</code>, <code>pc.Layer</code> and <code>pc.Output</code> one by one and connect them. To show it samples with <code>pc.show</code>, inherit <a class="autorefs autorefs-internal" title="Shown" href="../../api/pc/#mujou.pc.Shown"><code>pc.Shown</code></a> as well as <code>mujou.Network</code>, and expose the <code>prev</code> of the <code>Input</code> and the <code>next</code> of the <code>Output</code> as the network's <code>prev</code> and <code>next</code>.</p>
@@ -2005,22 +1998,29 @@
 </tr>
 </tbody>
 </table>
-<pre class="mermaid"><code>flowchart TD
-    W["the update in which a node first sees the write"] --&gt; Q{"reset of the sample"}
-    Q --&gt;|"True"| Z["r and lam set to 0 (once)&lt;br/&gt;the credit builds up again from 0"]
-    Q --&gt;|"False"| K["r and lam kept&lt;br/&gt;the credit carries on from frame to frame"]
-    SKIP["a write the node never saw&lt;br/&gt;(the host wrote again before it updated)"] --&gt; N["not reset"]</code></pre>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First update in which a node sees a write (<code>reset=True</code>)</td>
+<td><code>r</code> and <code>lam</code> set to 0 (once); the credit builds up again from 0</td>
+</tr>
+<tr>
+<td>First update in which a node sees a write (<code>reset=False</code>)</td>
+<td><code>r</code> and <code>lam</code> kept; the credit carries on from frame to frame</td>
+</tr>
+<tr>
+<td>A write the node never saw (the host wrote again before it updated)</td>
+<td>Not reset</td>
+</tr>
+</tbody>
+</table>
 <h2 id="choose-time-constants">Choosing the time constants<a class="headerlink" href="#choose-time-constants" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    H["tau.h"] --&gt; R["tau.r = tau.h"]
-    H --&gt; LAM["tau.lam = tau.h / 2"]
-    R --&gt; P["period = tau.period"]
-    H --&gt; P
-    P --&gt; MAX["max_dt = tau.max_dt"]
-    LAM --&gt; MAX
-    P --&gt; S["showing time = S periods"]
-    S --&gt; LI["learn_interval"]
-    S --&gt; OPT["tau of the optimizer"]</code></pre>
 <table>
 <thead>
 <tr>

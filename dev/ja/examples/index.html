@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1304,7 +1304,7 @@
   <a href="#run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        走らせ方
+        実行方法
       
     </span>
   </a>
@@ -1658,7 +1658,7 @@
   <a href="#run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        走らせ方
+        実行方法
       
     </span>
   </a>
@@ -1686,32 +1686,16 @@
 
 
 <h1 id="-サンプル">💡 サンプル<a class="headerlink" href="#-サンプル" title="Permanent link">&para;</a></h1>
-<p>サンプルはすべてリポジトリの <code>examples/</code> にあり、各ページはそれをそのまま取り込むので、載っているコードはそのまま実行できる。</p>
-<pre class="mermaid"><code>flowchart LR
-    subgraph T["チュートリアル（1 → 6）"]
-        direction LR
-        q["quickstart.py"] --&gt; l["leaky.py"] --&gt; t["test_leaky.py"] --&gt; o["online_learning.py"] --&gt; p["pc_regression.py"] --&gt; s["save_and_restore.py"]
-    end
-    subgraph U["トピック「更新則」"]
-        f["feedback_alignment.py"]
-    end
-    subgraph P["トピック「PC-ALM」"]
-        m["pc_merge.py"]
-    end
-    subgraph B["トピック「PC-ALM の実験」"]
-        b["mnist/&lt;br&gt;cifar10/"]
-    end
-    o --&gt; f
-    p --&gt; m
-    p --&gt; b</code></pre>
+<p>サンプルはすべてリポジトリの <code>examples/</code> にあり、各ページは該当ファイルをそのまま取り込んでいるため、掲載コードはそのまま実行できる。</p>
 <h2 id="by-goal">やりたいことから探す<a class="headerlink" href="#by-goal" title="Permanent link">&para;</a></h2>
+<p>チュートリアル（1〜6）の順に沿って並べ、関連するトピックのサンプルを近くに配置している。</p>
 <table>
 <thead>
 <tr>
 <th>やりたいこと</th>
 <th>プログラム</th>
 <th>主な API</th>
-<th>説明のページ</th>
+<th>解説ページ</th>
 </tr>
 </thead>
 <tbody>
@@ -1719,16 +1703,16 @@
 <td>とにかく 1 つ動かす</td>
 <td><code>quickstart.py</code></td>
 <td><a class="autorefs autorefs-internal" title="mujou.run" href="../api/run/#mujou.run"><code>run</code></a>、<a class="autorefs autorefs-internal" title="write" href="../api/run/#mujou.Run.write"><code>write</code></a>、<a class="autorefs autorefs-internal" title="wait_for" href="../api/run/#mujou.Run.wait_for"><code>wait_for</code></a></td>
-<td><a href="../tutorial/1-run/">1. ネットワークを走らせる</a></td>
+<td><a href="../tutorial/1-run/">1. ネットワークを実行する</a></td>
 </tr>
 <tr>
-<td>ネットワークを分岐させ、合流させる</td>
+<td>ネットワークを分岐・合流させる</td>
 <td><code>branching.py</code></td>
 <td><a class="autorefs autorefs-internal" title="mujou.Port" href="../api/node-and-ports/#mujou.Port"><code>Port</code></a>、<a class="autorefs autorefs-internal" title="mujou.MultiPort" href="../api/node-and-ports/#mujou.MultiPort"><code>MultiPort</code></a>、<a class="autorefs autorefs-internal" title="mujou.Channel" href="../api/node-and-ports/#mujou.Channel"><code>Channel</code></a>、<a class="autorefs autorefs-internal" title="send_to" href="../api/node-and-ports/#mujou.MultiPort.send_to"><code>send_to</code></a></td>
 <td><a href="../topics/ports/#fan-out">Port と Channel</a></td>
 </tr>
 <tr>
-<td>連続時間で変わる状態を持つノードを書く</td>
+<td>連続時間で状態が変化するノードを書く</td>
 <td><code>leaky.py</code></td>
 <td><a class="autorefs autorefs-internal" title="on_update" href="../api/node-and-ports/#mujou.Node.on_update"><code>on_update</code></a></td>
 <td><a href="../tutorial/2-node/">2. ノードを書く</a></td>
@@ -1740,37 +1724,37 @@
 <td><a href="../tutorial/3-test/">3. ノードをテストする</a></td>
 </tr>
 <tr>
-<td>ノードの中の BP で、ストリームから学び続ける</td>
+<td>ノード内の BP でストリームから学び続ける</td>
 <td><code>online_learning.py</code></td>
 <td>PyTorch の autograd</td>
-<td><a href="../tutorial/4-learn-in-a-node/">4. ノードの中で学習する</a></td>
+<td><a href="../tutorial/4-learn-in-a-node/">4. ノード内で学習する</a></td>
 </tr>
 <tr>
-<td>自作の則でノードをまたいで学ぶ</td>
+<td>自作の更新則でノードをまたいで学習する</td>
 <td><code>feedback_alignment.py</code></td>
 <td><a class="autorefs autorefs-internal" title="LearnClock" href="../api/pc/#mujou.pc.clock.LearnClock"><code>pc.clock.LearnClock</code></a></td>
 <td><a href="../topics/update-rules/">更新則</a></td>
 </tr>
 <tr>
-<td>PC-ALM で回帰を数十行で学ぶ</td>
+<td>PC-ALM による回帰を数十行で学習する</td>
 <td><code>pc_regression.py</code></td>
 <td><a class="autorefs autorefs-internal" title="Chain" href="../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a>、<a class="autorefs autorefs-internal" title="show" href="../api/pc/#mujou.pc.show"><code>pc.show</code></a></td>
 <td><a href="../tutorial/5-learn-with-pc/">5. PC-ALM で学習する</a></td>
 </tr>
 <tr>
-<td>PC-ALM のノードを自分で書く（入力が 2 つ）</td>
+<td>2 入力の PC-ALM ノードを自作する</td>
 <td><code>pc_merge.py</code></td>
 <td><a class="autorefs autorefs-internal" title="mujou.pc.functional" href="../api/pc/#mujou.pc.functional"><code>pc.functional</code></a>、<code>pc.clock.LearnClock</code></td>
 <td><a href="../topics/pc/#own-node">PC-ALM</a></td>
 </tr>
 <tr>
-<td>PC-ALM で MNIST を学び、BP と比べる</td>
+<td>PC-ALM で MNIST を学習し BP と比較する</td>
 <td><code>mnist/</code></td>
 <td><code>pc.Chain</code></td>
 <td><a href="../topics/pc-benchmarks/#mnist">PC-ALM の実験</a></td>
 </tr>
 <tr>
-<td>GPU 上の ResNet で CIFAR-10 を学び、BP と比べる</td>
+<td>GPU 上の ResNet で CIFAR-10 を学習し BP と比較する</td>
 <td><code>cifar10/</code></td>
 <td><code>pc.Chain</code>、<a class="autorefs autorefs-internal" title="AdamW
 
@@ -1781,50 +1765,50 @@
 <td><a href="../topics/pc-benchmarks/#cifar-10">PC-ALM の実験</a></td>
 </tr>
 <tr>
-<td>状態を保存し、その続きから再開する</td>
+<td>状態を保存して続きから再開する</td>
 <td><code>save_and_restore.py</code></td>
 <td><a class="autorefs autorefs-internal" title="state_dict" href="../api/run/#mujou.Run.state_dict"><code>Run.state_dict</code></a>、<code>run(..., state=...)</code></td>
 <td><a href="../tutorial/6-save-and-resume/">6. 保存と再開</a></td>
 </tr>
 <tr>
-<td>複数のネットワークを一緒に走らせる</td>
+<td>複数のネットワークをまとめて実行する</td>
 <td><code>group.py</code></td>
 <td><a class="autorefs autorefs-internal" title="mujou.Group" href="../api/network/#mujou.Group"><code>Group</code></a></td>
 <td><a href="../topics/groups/">Group</a></td>
 </tr>
 <tr>
-<td>新しい出力を追い続ける（途中の値は飛ばしうる）</td>
+<td>新しい出力を追い続ける（途中の値はスキップされる場合がある）</td>
 <td><code>subscribe.py</code></td>
 <td><a class="autorefs autorefs-internal" title="subscribe" href="../api/run/#mujou.Run.subscribe"><code>subscribe</code></a></td>
 <td><a href="../topics/host-io/#read">ホストの入出力</a></td>
 </tr>
 <tr>
-<td>実行専用のタイマー、時間の速さ、複数の実行の一時停止</td>
+<td>実行専用のタイマー、時間スケール、複数実行の一時停止を使う</td>
 <td><code>timers.py</code></td>
 <td><a class="autorefs autorefs-internal" title="Timer" href="../api/time/#mujou.time.Timer"><code>Timer</code></a>、<a class="autorefs autorefs-internal" title="Timestamp" href="../api/time/#mujou.time.Timestamp"><code>Timestamp</code></a></td>
 <td><a href="../topics/time/">時間</a></td>
 </tr>
 <tr>
-<td>ネットワークを計算能力いっぱいでシミュレーションする</td>
+<td>計算能力の上限でネットワークをシミュレーションする</td>
 <td><code>simulation.py</code></td>
 <td><code>run_manually</code>、<code>step</code></td>
 <td><a href="../topics/simulation/">シミュレーション</a></td>
 </tr>
 <tr>
-<td>ノードが例外を投げたときの動きを知る</td>
+<td>ノードで例外が発生したときの挙動を確認する</td>
 <td><code>errors.py</code></td>
 <td><a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../api/run/#mujou.NetworkError"><code>NetworkError</code></a></td>
 <td><a href="../topics/errors/">例外と終了</a></td>
 </tr>
 <tr>
-<td>ネットワークのグラフを描いてブラウザで開く</td>
+<td>ネットワークのグラフを描画してブラウザで開く</td>
 <td><code>visualize.py</code></td>
 <td><a class="autorefs autorefs-internal" title="mujou.viz.to_html" href="../api/viz/#mujou.viz.to_html"><code>viz.to_html</code></a></td>
 <td><a href="../topics/visualize/">ネットワークの可視化</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="run">走らせ方<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
+<h2 id="run">実行方法<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
 <p><a href="../install/#source">ソースからビルドした</a>環境で、リポジトリのルートから <code>uv run python</code> を使って実行する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/quickstart.py
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/mnist/main.py
@@ -1834,8 +1818,8 @@
 <thead>
 <tr>
 <th>プログラム</th>
-<th>かかる時間</th>
-<th>初回のダウンロード</th>
+<th>実行時間</th>
+<th>初回ダウンロード</th>
 <th>GPU</th>
 </tr>
 </thead>
@@ -1854,9 +1838,9 @@
 </tr>
 <tr>
 <td><code>cifar10/</code></td>
-<td>既定の 3 epoch で、RTX 4090 なら約 4 分</td>
+<td>既定の 3 epoch で約 4 分（RTX 4090 の場合）</td>
 <td>CIFAR-10（約 160 MB）</td>
-<td>CUDA が要る</td>
+<td>CUDA が必要</td>
 </tr>
 </tbody>
 </table>

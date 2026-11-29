@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1106,7 +1106,7 @@
   <a href="#dedicated" class="md-nav__link">
     <span class="md-ellipsis">
       
-        専用のスレッド
+        専用スレッド
       
     </span>
   </a>
@@ -1151,7 +1151,7 @@
   <a href="#cuda" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CUDA のノードに mujou がすること
+        CUDA ノードに対する mujou の処理
       
     </span>
   </a>
@@ -1162,7 +1162,7 @@
   <a href="#message-paths" class="md-nav__link">
     <span class="md-ellipsis">
       
-        メッセージの通り道
+        メッセージの経路
       
     </span>
   </a>
@@ -1746,7 +1746,7 @@
   <a href="#dedicated" class="md-nav__link">
     <span class="md-ellipsis">
       
-        専用のスレッド
+        専用スレッド
       
     </span>
   </a>
@@ -1791,7 +1791,7 @@
   <a href="#cuda" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CUDA のノードに mujou がすること
+        CUDA ノードに対する mujou の処理
       
     </span>
   </a>
@@ -1802,7 +1802,7 @@
   <a href="#message-paths" class="md-nav__link">
     <span class="md-ellipsis">
       
-        メッセージの通り道
+        メッセージの経路
       
     </span>
   </a>
@@ -1858,32 +1858,25 @@
 
 <h1 id="-スレッドとデバイス">🧵 スレッドとデバイス<a class="headerlink" href="#-スレッドとデバイス" title="Permanent link">&para;</a></h1>
 <pre class="mermaid"><code>flowchart LR
-    R["mujou.run"] --&gt; P["ワーカーのプール&lt;br/&gt;（workers 本）"]
-    R --&gt; D["専用のスレッド&lt;br/&gt;（ノード 1 つに 1 本）"]
-    P --&gt;|"ノードを分け合う"| N1["ノード"]
+    R["mujou.run"] --&gt; P["ワーカープール&lt;br/&gt;（workers 本）"]
+    R --&gt; D["専用スレッド&lt;br/&gt;（ノードごとに 1 本）"]
+    P --&gt;|"ノードを分担"| N1["ノード"]
     P --&gt; N2["ノード"]
     P --&gt; N3["ノード"]
     D --&gt; N4["dedicated_thread=True&lt;br/&gt;のノード"]</code></pre>
 <h2 id="workers">ワーカー<a class="headerlink" href="#workers" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    subgraph Q["更新の予定（期限の早い順）"]
-        direction TB
-        U1["ノード C の更新"] ~~~ U2["ノード A の更新"] ~~~ U3["ノード B の更新"]
-    end
-    Q --&gt;|"hook を 1 回実行したら次を取る"| W1["ワーカー 1"]
-    Q --&gt; W2["ワーカー 2"]</code></pre>
-<p>実行はノードごとにスレッドを立てないので、ノードが多くてもスレッドは少ないままで、OS のスレッドの切り替えに時間を取られない。ワーカーの数とその既定は <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> の <code>workers</code>。</p>
+<p>各ワーカーは期限が早い順に更新予定を取り出し、hook を 1 回実行するごとに次の予定へ移る。ノードごとにスレッドを立てないため、ノードが多くてもスレッド数は少なく抑えられ、OS のスレッド切り替えに時間を取られない。ワーカー数と既定値は <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> の <code>workers</code> を参照。</p>
 <details class="question">
-<summary>GIL が有効なとき、既定を半分にするのはなぜ？</summary>
-<p>GIL が有効なとき（GIL ありのビルド、または free-threaded のビルドで <code>PYTHON_GIL=1</code> のとき）は、Python のコードを同時に動かせるのは 1 本のスレッドだけで、ノードが並列に動けるのは torch の演算の中だけになる。CPU の数の半分を超えて増やしても GIL を取り合うだけなので、既定は半分にしている。Python の処理が大半のノードなら、さらに減らしても速さはほとんど変わらない。</p>
+<summary>GIL が有効なとき、既定値が半分なのはなぜか</summary>
+<p>GIL が有効な場合（GIL ありビルド、または free-threaded ビルドで <code>PYTHON_GIL=1</code> を指定した場合）、Python コードを同時に実行できるのは 1 スレッドのみで、ノードが並列実行できるのは torch の演算中に限られる。CPU 数の半分を超えてワーカーを増やしても主に GIL の奪い合いになるため、既定値は半分としている。Python 処理が大半を占めるノードであれば、さらに減らしても速度はほとんど変わらない。</p>
 </details>
-<h2 id="dedicated">専用のスレッド<a class="headerlink" href="#dedicated" title="Permanent link">&para;</a></h2>
-<p>hook がデバイス・ソケット・lock を待ってブロッキングするノードや、<code>on_start</code> で 1 回だけ設定するスレッドごとの状態に頼るノードには、<a class="autorefs autorefs-internal" title="dedicated_thread
+<h2 id="dedicated">専用スレッド<a class="headerlink" href="#dedicated" title="Permanent link">&para;</a></h2>
+<p>hook がデバイス・ソケット・lock の待機でブロックするノードや、<code>on_start</code> で 1 回だけ設定するスレッド固有の状態に依存するノードには <a class="autorefs autorefs-internal" title="dedicated_thread
 
 
   
       property
-  " href="../../api/node-and-ports/#mujou.Node.dedicated_thread"><code>dedicated_thread=True</code></a> を渡す。</p>
+  " href="../../api/node-and-ports/#mujou.Node.dedicated_thread"><code>dedicated_thread=True</code></a> を指定する。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Camera</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">period</span><span class="o">=</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">30</span><span class="p">,</span> <span class="n">dedicated_thread</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1893,7 +1886,7 @@
 <thead>
 <tr>
 <th>設定</th>
-<th>ワーカーの上でのふるまい</th>
+<th>ワーカー上での挙動</th>
 <th>書き方</th>
 </tr>
 </thead>
@@ -1901,21 +1894,21 @@
 <tr>
 <td><code>threading.local</code>・<code>threading.current_thread()</code>・<code>threading.get_ident()</code></td>
 <td>hook ごとに変わりうる</td>
-<td>1 回だけ設定するなら専用のスレッド</td>
+<td>1 回だけ設定するなら専用スレッド</td>
 </tr>
 <tr>
-<td>torch のスレッドごとの設定（<code>torch.autocast</code>、勾配の記録など）</td>
-<td>戻さないと、同じワーカーで次に走るノードに漏れる</td>
-<td>hook の中の <code>with</code> に閉じる</td>
+<td>torch のスレッドごとの設定（<code>torch.autocast</code>、勾配記録など）</td>
+<td>戻さないと同一ワーカー上の次のノードへ漏れる</td>
+<td>hook 内の <code>with</code> に限定</td>
 </tr>
 <tr>
 <td><code>contextvars</code></td>
-<td>持ち越される。各ノードは自分専用の <code>contextvars.Context</code> で hook を実行。空から始まり、ホストの文脈を引き継がない</td>
-<td>そのまま使える</td>
+<td>保持される。各ノードは専用の <code>contextvars.Context</code> で hook を実行する（空から始まり、ホストのコンテキストは引き継がない）</td>
+<td>そのまま使用可能</td>
 </tr>
 <tr>
-<td>CUDA の現在のデバイスとストリーム</td>
-<td>mujou が CUDA のノードの hook の前ごとに設定。mujou 自身が設定するのはこれだけ</td>
+<td>現在の CUDA デバイスとストリーム</td>
+<td>CUDA ノードの各 hook 実行前に mujou が設定（mujou 自身が設定するのはこれのみ）</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -1926,7 +1919,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nd">@override</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">on_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">on_update</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">torch</span><span class="o">.</span><span class="n">set_grad_enabled</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># 戻さないと同じワーカーの次のノードに漏れる</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">torch</span><span class="o">.</span><span class="n">set_grad_enabled</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># 戻さないと同一ワーカーの次のノードに漏れる</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="o">...</span>
 </code></pre></div>
 </div>
@@ -1934,24 +1927,24 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nd">@override</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">on_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">on_update</span><span class="p">(</span><span class="n">dt</span><span class="p">)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>  <span class="c1"># hook を抜ける前に戻る</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>  <span class="c1"># hook を抜ける前に元に戻る</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>        <span class="o">...</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 <h2 id="seed">seed と乱数<a class="headerlink" href="#seed" title="Permanent link">&para;</a></h2>
-<p><code>seed</code> で再現できるのはノード自身の生成器 <a class="autorefs autorefs-internal" title="generator
+<p><code>seed</code> で再現できるのはノード自身の乱数生成器 <a class="autorefs autorefs-internal" title="generator
 
 
   
       property
-  " href="../../api/node-and-ports/#mujou.Node.generator"><code>self.generator</code></a> だけなので、<code>nn.Linear</code> などのモジュールもこの生成器で初期化し直す（既定の初期化は全ノードが共有する生成器を使う）。</p>
+  " href="../../api/node-and-ports/#mujou.Node.generator"><code>self.generator</code></a> のみのため、<code>nn.Linear</code> などもこの生成器で初期化し直す（既定の初期化では全ノード共有の生成器が使われる）。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">避ける</label><label for="__tabbed_2_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># ほかのノードの乱数まで変わる</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># 他のノードの乱数まで変わる</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># 全ノードが共有する生成器で初期化される</span>
 </code></pre></div>
 </div>
@@ -1965,53 +1958,64 @@
 </div>
 </div>
 <h2 id="devices">デバイス<a class="headerlink" href="#devices" title="Permanent link">&para;</a></h2>
-<p>受け取ったメッセージはノードの <a class="autorefs autorefs-internal" title="device
+<p>受信メッセージはノードの <a class="autorefs autorefs-internal" title="device
 
 
   
       property
-  " href="../../api/node-and-ports/#mujou.Node.device"><code>device</code></a> に届くので、テンソルは <code>device=self.device</code> で確保する。CUDA のノードから取得した状態の木は CUDA のノードにだけ戻せる（別の GPU のマシンでもよい。理由は <a class="autorefs autorefs-internal" title="load_state_dict" href="../../api/node-and-ports/#mujou.Node.load_state_dict"><code>Node.load_state_dict</code></a>）。</p>
-<h3 id="cuda">CUDA のノードに mujou がすること<a class="headerlink" href="#cuda" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>sequenceDiagram
-    participant W as ワーカー
-    participant N as CUDA のノード
-    participant S as ノード専用のストリーム
-    W-&gt;&gt;N: デバイスとストリームを現在のものに
-    W-&gt;&gt;N: on_update(dt)
-    N-&gt;&gt;S: 演算を積む
-    W-&gt;&gt;S: 積んだ仕事を待つ
-    Note over W: 待ち終えたら次の仕事へ
-    Note over W,S: 状態の取得の前後の待ちは mujou の別のスレッドが行い、ワーカーは待たない</code></pre>
-<p>各 CUDA のノードは専用のストリームを持ち、その切り替えと待ち合わせは mujou がするので、ノードは同期を書かなくてよい。</p>
-<h3 id="message-paths">メッセージの通り道<a class="headerlink" href="#message-paths" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>flowchart LR
-    A["CUDA のノード&lt;br/&gt;自分のデバイスのテンソルを send"] --&gt;|"CUDA のノードが読むポートなら&lt;br/&gt;ノードのストリームでコピーし&lt;br/&gt;デバイスに置いたまま"| P(("ポート"))
-    P --&gt;|"デバイスからデバイスへ&lt;br/&gt;ホストのメモリを経由しない&lt;br/&gt;（ピアアクセスが無ければドライバが中継しうる）"| B["CUDA のノード"]
-    P --&gt;|"読むときに CPU のコピー"| C["CPU のノード&lt;br/&gt;ホスト"]</code></pre>
-<p>規則の全体は <a class="autorefs autorefs-internal" title="send" href="../../api/node-and-ports/#mujou.Port.send"><code>Port.send</code></a>、ホストの書き込みは <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a>。別のデバイスの CUDA のノードからメッセージを受け取るノード（CPU のノードや別の GPU のノード）は、そのデバイスの上の自分専用のストリームでコピーし、mujou はこのストリームも各 hook の中で現在のものにする。CUDA のノードから受け取らない CPU のノードは CUDA に触れず、ワーカーに残った CUDA のノードのストリームも使わない。</p>
+  " href="../../api/node-and-ports/#mujou.Node.device"><code>device</code></a> に届くため、テンソルは <code>device=self.device</code> で確保する。CUDA ノードから取得した状態ツリーは CUDA ノードにのみ復元できる（GPU 搭載の別マシンでも可能。理由は <a class="autorefs autorefs-internal" title="load_state_dict" href="../../api/node-and-ports/#mujou.Node.load_state_dict"><code>Node.load_state_dict</code></a> を参照）。</p>
+<h3 id="cuda">CUDA ノードに対する mujou の処理<a class="headerlink" href="#cuda" title="Permanent link">&para;</a></h3>
+<p>各 CUDA ノードは専用ストリームを持ち、切り替えと待ち合わせは mujou が行うため、ノード側で同期処理を書く必要はない。ワーカーは次の順で hook を実行する。</p>
+<ol>
+<li>ノードのデバイスと専用ストリームを設定</li>
+<li><code>on_update(dt)</code> を実行し、専用ストリームへ演算を投入</li>
+<li>投入した処理の完了を待機し、完了後に次の処理へ移行</li>
+</ol>
+<p>状態取得前後の待機は mujou 独自のスレッドが行うため、ワーカーは待たない。</p>
+<h3 id="message-paths">メッセージの経路<a class="headerlink" href="#message-paths" title="Permanent link">&para;</a></h3>
+<p>CUDA ノードが自デバイス上のテンソルを送信した場合、受信先に応じて次のように転送される。</p>
+<table>
+<thead>
+<tr>
+<th>送信元 → 受信先</th>
+<th>Port での保持と転送経路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CUDA ノード → CUDA ノード</td>
+<td>ノードのストリームでコピーしてデバイス上に保持し、ホストメモリを経由せずデバイス間転送（ピアアクセス不可時はドライバが中継しうる）</td>
+</tr>
+<tr>
+<td>CUDA ノード → CPU ノード・ホスト</td>
+<td>読み取り時に CPU へコピー（CUDA ノードも読む Port では送信側デバイス上に保持）</td>
+</tr>
+</tbody>
+</table>
+<p>規則の全体は <a class="autorefs autorefs-internal" title="send" href="../../api/node-and-ports/#mujou.Port.send"><code>Port.send</code></a>、ホストからの書き込みは <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a> を参照。別デバイス上の CUDA ノードからメッセージを受信するノード（CPU ノードや別 GPU のノード）は、そのデバイス上の専用ストリームでコピーを行い、mujou はこのストリームも各 hook 内で現在のストリームに設定する。CUDA ノードから受信しない CPU ノードは CUDA に触れず、ワーカーに残った CUDA ノードのストリームも使わない。</p>
 <h3 id="streams">同期とストリーム<a class="headerlink" href="#streams" title="Permanent link">&para;</a></h3>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">避ける</label><label for="__tabbed_3_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>  <span class="c1"># デバイス全体を待つ: ほかのノードの仕事まで待つ</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>  <span class="c1"># デバイス全体を待機（他ノードの処理も含む）</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">current_stream</span><span class="p">()</span><span class="o">.</span><span class="n">record_event</span><span class="p">()</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>  <span class="c1"># 自分のストリームだけ</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">current_stream</span><span class="p">()</span><span class="o">.</span><span class="n">record_event</span><span class="p">()</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>  <span class="c1"># 自分のストリームのみ</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>ストリームはデバイスごとに 32 本のプールから割り当て、ノードのストリームと、別のデバイスを読むノードのコピー用のストリームを数える。超えるといくつかのノードが 1 本を共有し、結果は正しいが、書き手と共有した読み手は書き手が送った後に積んだ仕事も待つので遅くなることがある（CPU のノードならホストでも待つ）。</p>
+<p>ストリームはデバイスごとに 32 本のプールから割り当てられ、ノード自身のストリームと別デバイスから読み取るノードのコピー用ストリームがこれに含まれる。32 本を超えると一部のノードがストリームを共有する。結果は正しいまま保たれるが、送信側と同じストリームを共有する受信側は送信後に積まれた処理の完了も待つため遅くなる場合がある（CPU ノードの場合はホスト上でも待機する）。</p>
 <div class="admonition tip">
-<p class="admonition-title">CUDA のテンソルとモジュールは <code>on_start</code> で作る</p>
-<p><code>mujou.run</code> はノードを起動する前にホストのストリームを同期するので、<code>__init__</code> で CUDA に作っても動くが、<code>on_start</code> 以降で作るほうがよい。PyTorch のキャッシュアロケータはメモリを確保した時点のストリームに結び付けるので、<code>__init__</code> で確保したメモリはホストのストリームに結び付いたまま残り、ノードがそのテンソルを捨てると、ノードの計算が終わる前にホストの確保に再利用されうる。復元は <code>on_start</code> の後に状態を読み込むので、そこで作った状態も復元される。</p>
+<p class="admonition-title">CUDA のテンソルとモジュールは <code>on_start</code> で作成する</p>
+<p><code>mujou.run</code> はノード起動前にホストのストリームを同期するため、<code>__init__</code> で CUDA 上に作成しても動作はするが、作成は <code>on_start</code> 以降に行うのが望ましい。PyTorch のキャッシュアロケータはメモリを確保した時点のストリームに紐付けるため、<code>__init__</code> で確保したメモリはホストのストリームに紐付いたままとなる。ノードがそのテンソルを破棄すると、ノードの計算が終わる前にホスト側のメモリ確保に再利用されうる。復元時には <code>on_start</code> の後に状態が読み込まれるため、ここで作成した状態も復元される。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">避ける</label><label for="__tabbed_4_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="s2">"cuda:0"</span><span class="p">)</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>  <span class="c1"># ホストのストリームに結び付く</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>  <span class="c1"># ホストのストリームに紐付く</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2025,7 +2029,7 @@
 </div>
 </div>
 <h2 id="process-settings">プロセス全体の設定<a class="headerlink" href="#process-settings" title="Permanent link">&para;</a></h2>
-<p>プロセス全体で共有する設定はノードの中では変えず、ホストが <code>mujou.run</code> の前に 1 回だけ設定する。</p>
+<p>プロセス全体で共有される設定はノード内で変更せず、ホスト側で <code>mujou.run</code> の前に 1 回だけ設定する。</p>
 <table>
 <thead>
 <tr>
@@ -2054,8 +2058,8 @@
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">スレッド数の目安</p>
-<p><strong>（ワーカーの数 ＋ <code>dedicated_thread=True</code> のノードの数）× <code>n</code> ≦ 物理コア数</strong></p>
-<p><code>n</code> は <code>torch.set_num_threads(n)</code> の値。小さな行列を扱うノードが多いときは <code>n = 1</code> でよい。</p>
+<p><strong>（ワーカー数 ＋ <code>dedicated_thread=True</code> のノード数）× <code>n</code> ≦ 物理コア数</strong></p>
+<p><code>n</code> は <code>torch.set_num_threads(n)</code> の値。小さな行列を扱うノードが多い場合は <code>n = 1</code> で十分。</p>
 </div>
 
 

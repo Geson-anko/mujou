@@ -1716,16 +1716,6 @@
 <p>Mujou is in an early stage of development. The API may change without notice.</p>
 </div>
 <h2 id="continual">A network that keeps learning<a class="headerlink" href="#continual" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TB
-    subgraph T["Conventional machine learning"]
-        direction LR
-        T1["Train (repeat epochs)"] --&gt; T2["Freeze the weights"] --&gt; T3["Infer"]
-    end
-    subgraph M["Mujou"]
-        direction LR
-        M1["Input"] --&gt; M2["Network (infers and learns at once)"] --&gt; M3["Output"]
-        M2 --&gt;|"weights keep changing"| M2
-    end</code></pre>
 <p>The name comes from 無常 (<em>mujō</em>, impermanence: nothing stays the same), as in the Buddhist phrase 諸行無常. Mujou builds machines that keep learning from a stream and keep changing, for uses that learn while they act, such as real-time processing and robotics.</p>
 <p>In the program below, a chain of PC-ALM nodes (three of them learning) keeps running while each incoming batch is first predicted and then learned from as a regression (walked through in <a href="tutorial/5-learn-with-pc/">5. Learn with PC-ALM</a>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">SHOWN</span> <span class="o">=</span> <span class="mf">0.032</span>  <span class="c1"># seconds of the run's timer each batch is shown</span>

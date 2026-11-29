@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -995,7 +995,7 @@
   <a href="#group-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        束ねるときの規則
+        グループ化の規則
       
     </span>
   </a>
@@ -1681,7 +1681,7 @@
   <a href="#group-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        束ねるときの規則
+        グループ化の規則
       
     </span>
   </a>
@@ -1725,7 +1725,7 @@
 
 
 <h1 id="-group">🗂️ Group<a class="headerlink" href="#-group" title="Permanent link">&para;</a></h1>
-<p><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> のルートは 1 つなので、複数のネットワークを 1 つの実行で走らせるには <a class="autorefs autorefs-internal" title="mujou.Group" href="../../api/network/#mujou.Group"><code>Group</code></a> に並べる。ノードのパスの付き方は <a href="../../concepts/#networks">ネットワークとパス</a> にある。</p>
+<p><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a> のルートは 1 つのため、複数のネットワークを 1 つの実行にまとめるには <a class="autorefs autorefs-internal" title="mujou.Group" href="../../api/network/#mujou.Group"><code>Group</code></a> を使う。ノードのパス規則は <a href="../../concepts/#networks">ネットワークとパス</a> を参照。</p>
 <h2 id="group">Group<a class="headerlink" href="#group" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># By keyword: two networks connected before they are grouped.</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">enc</span><span class="p">,</span> <span class="n">dec</span> <span class="o">=</span> <span class="n">Stage</span><span class="p">(</span><span class="mf">2.0</span><span class="p">),</span> <span class="n">Stage</span><span class="p">(</span><span class="mf">3.0</span><span class="p">)</span>
@@ -1757,7 +1757,7 @@
 <thead>
 <tr>
 <th>ルート</th>
-<th><code>a</code> の中のノード <code>l1</code> のパス</th>
+<th><code>a</code> 内のノード <code>l1</code> のパス</th>
 </tr>
 </thead>
 <tbody>
@@ -1770,7 +1770,7 @@
 <td><code>"enc.l1"</code></td>
 </tr>
 <tr>
-<td><code>node</code>（ノード 1 つだけ）</td>
+<td><code>node</code>（単体ノード）</td>
 <td><code>""</code></td>
 </tr>
 <tr>
@@ -1779,7 +1779,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="group-rules">束ねるときの規則<a class="headerlink" href="#group-rules" title="Permanent link">&para;</a></h3>
+<h3 id="group-rules">グループ化の規則<a class="headerlink" href="#group-rules" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1789,20 +1789,20 @@
 </thead>
 <tbody>
 <tr>
-<td><code>Group</code> は何もつながない</td>
-<td>ネットワーク同士は束ねる前か後に <code>connect</code> でつなぐ</td>
+<td><code>Group</code> は接続を行わない</td>
+<td>ネットワーク同士はまとめる前か後に <code>connect</code> で接続する</td>
 </tr>
 <tr>
 <td>入出力はネットワークの Port のまま</td>
-<td><code>enc.prev</code>、<code>dec.next</code> をそのまま <code>inputs=</code> や <code>read</code> に使う</td>
+<td><code>enc.prev</code> と <code>dec.next</code> をそのまま <code>inputs=</code> や <code>read</code> に使用する</td>
 </tr>
 <tr>
-<td>復元するときは同じキーワードで束ねる</td>
-<td>キーワードがパスの先頭になり、状態の木のキーになるため</td>
+<td>復元時は同じキーワードでまとめる</td>
+<td>キーワードがパスの先頭になり、状態ツリーのキーになる</td>
 </tr>
 <tr>
-<td>単独で走らせたネットワークは後から束ねられない</td>
-<td>ノードは 1 回だけ走る（<a href="../../concepts/#rules">ノードが守る規則</a>）。最初からまとめて走らせるか、新しいインスタンスを作る</td>
+<td>単独で実行したネットワークは後からグループ化できない</td>
+<td>ノードは 1 回のみ実行可能（<a href="../../concepts/#rules">ノードが守る規則</a>）。最初からまとめて実行するか、新しいインスタンスを生成する</td>
 </tr>
 </tbody>
 </table>
@@ -1811,40 +1811,40 @@
 <thead>
 <tr>
 <th>項目</th>
-<th>1 つの実行に束ねる</th>
+<th>1 つの実行にまとめる</th>
 <th>別々の実行</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>つなぐこと</td>
-<td>できる</td>
-<td>できない。別の実行の Port はつなげない</td>
+<td>接続</td>
+<td>可能</td>
+<td>不可（異なる実行の Port は接続できない）</td>
 </tr>
 <tr>
 <td>タイマー</td>
 <td>1 本を共有</td>
-<td>それぞれに <code>Timer</code> を渡す。渡さなければどれも <a class="autorefs autorefs-internal" title="global_timer
+<td>それぞれに <code>Timer</code> を渡す。渡さない場合はすべて <a class="autorefs autorefs-internal" title="global_timer
 
 
   
       module-attribute
-  " href="../../api/time/#mujou.time.global_timer"><code>global_timer</code></a> を共有し、状態の取得で止め合う（<a href="../time/#timers">時間</a>）</td>
+  " href="../../api/time/#mujou.time.global_timer"><code>global_timer</code></a> を共有し、1 つの状態を取得すると他の実行も一時停止する（<a href="../time/#timers">時間</a>）</td>
 </tr>
 <tr>
 <td>状態の取得</td>
-<td>全ノードを止め、同じ時刻の木を 1 つ取得</td>
-<td>実行ごとに 1 つ。止まるのはその実行だけ</td>
+<td>全ノードを一時停止し、同一時刻のツリーを 1 つ取得</td>
+<td>実行ごとに 1 つ。一時停止するのはその実行のみ</td>
 </tr>
 <tr>
 <td>時間の速さ</td>
-<td>全ノードで同じ</td>
-<td>実行ごとに変えられる</td>
+<td>全ノードで共通</td>
+<td>実行ごとに変更可能</td>
 </tr>
 <tr>
 <td>例外</td>
-<td>1 つのノードの例外で全ネットワークが終了</td>
-<td>例外を投げたノードの実行だけが終了</td>
+<td>1 つのノードで例外が発生すると全ネットワークが終了</td>
+<td>例外が発生したノードの実行のみ終了</td>
 </tr>
 </tbody>
 </table>

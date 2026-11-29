@@ -1863,14 +1863,7 @@
     P --&gt; N3["Node"]
     D --&gt; N4["Node with&lt;br/&gt;dedicated_thread=True"]</code></pre>
 <h2 id="workers">The workers<a class="headerlink" href="#workers" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    subgraph Q["Scheduled updates (earliest due first)"]
-        direction TB
-        U1["update of node C"] ~~~ U2["update of node A"] ~~~ U3["update of node B"]
-    end
-    Q --&gt;|"after one hook, take the next"| W1["Worker 1"]
-    Q --&gt; W2["Worker 2"]</code></pre>
-<p>A run does not start a thread per node, so with many nodes the threads stay few, and the OS does not spend its time switching between them. The number of workers and its default are under <code>workers</code> of <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a>.</p>
+<p>Each worker takes the earliest due update, runs one hook, and then takes the next. A run does not start a thread per node, so with many nodes the threads stay few, and the OS does not spend its time switching between them. The number of workers and its default are under <code>workers</code> of <a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a>.</p>
 <details class="question">
 <summary>Why is the default halved while the GIL is enabled?</summary>
 <p>While the GIL is enabled (on a build of Python with it, or on the free-threaded build with <code>PYTHON_GIL=1</code>), one thread runs Python code at a time, so the nodes run in parallel only inside torch operations. More workers than half the CPUs mostly contend for the GIL, which is why the default is half. For nodes that spend most of their time in Python, even fewer are about as fast.</p>
@@ -1970,22 +1963,33 @@
       property
   " href="../../api/node-and-ports/#mujou.Node.device"><code>device</code></a>, so allocate tensors with <code>device=self.device</code>. A state tree taken from CUDA nodes restores only into CUDA nodes (on another machine with a GPU too; why is in <a class="autorefs autorefs-internal" title="load_state_dict" href="../../api/node-and-ports/#mujou.Node.load_state_dict"><code>Node.load_state_dict</code></a>).</p>
 <h3 id="cuda">What Mujou does for a CUDA node<a class="headerlink" href="#cuda" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>sequenceDiagram
-    participant W as Worker
-    participant N as CUDA node
-    participant S as Node's own stream
-    W-&gt;&gt;N: make the device and stream current
-    W-&gt;&gt;N: on_update(dt)
-    N-&gt;&gt;S: queue operations
-    W-&gt;&gt;S: wait for the queued work
-    Note over W: then on to the next work
-    Note over W,S: around taking the state, a thread of Mujou's own waits, not a worker</code></pre>
-<p>Each CUDA node has a stream of its own, and Mujou switches to it and waits for it, so the node writes no synchronization.</p>
+<p>Each CUDA node has a stream of its own, and Mujou switches to it and waits for it, so the node writes no synchronization. For each hook, the worker runs the following steps:</p>
+<ol>
+<li>Make the node's device and dedicated stream current.</li>
+<li>Call <code>on_update(dt)</code>, queueing operations on that stream.</li>
+<li>Wait for the queued work to finish before moving on to the next work.</li>
+</ol>
+<p>Around taking the state, a thread of Mujou's own waits, not a worker.</p>
 <h3 id="message-paths">How a message travels<a class="headerlink" href="#message-paths" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>flowchart LR
-    A["CUDA node&lt;br/&gt;sends a tensor on its device"] --&gt;|"if a CUDA node reads the port:&lt;br/&gt;copied on the node's stream,&lt;br/&gt;kept on the device"| P(("port"))
-    P --&gt;|"device to device,&lt;br/&gt;no host memory in between&lt;br/&gt;(without peer access the driver may stage it)"| B["CUDA node"]
-    P --&gt;|"a CPU copy when read"| C["CPU node&lt;br/&gt;host"]</code></pre>
+<p>When a CUDA node sends a tensor on its own device, the transfer path depends on the reader:</p>
+<table>
+<thead>
+<tr>
+<th>Sender → Reader</th>
+<th>Storage in the port and transfer path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CUDA node → CUDA node</td>
+<td>Copied on the sender's stream and kept on the device; transferred device to device without host memory (without peer access, the driver may stage it)</td>
+</tr>
+<tr>
+<td>CUDA node → CPU node or host</td>
+<td>Copied to the CPU when read (kept on the sender's device if a CUDA node also reads the port)</td>
+</tr>
+</tbody>
+</table>
 <p>The full rules are in <a class="autorefs autorefs-internal" title="send" href="../../api/node-and-ports/#mujou.Port.send"><code>Port.send</code></a>, and the host's writes in <a class="autorefs autorefs-internal" title="write" href="../../api/run/#mujou.Run.write"><code>Run.write</code></a>. A node that reads messages from a CUDA node on another device (a node on the CPU, or on another GPU) copies them on a stream of its own on that device, which Mujou makes current in each of its hooks too. A node on the CPU that reads no CUDA node does not touch CUDA, nor does it use the stream of a CUDA node left on the worker.</p>
 <h3 id="streams">Synchronization and streams<a class="headerlink" href="#streams" title="Permanent link">&para;</a></h3>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Avoid</label><label for="__tabbed_3_2">Write instead</label></div>

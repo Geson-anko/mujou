@@ -1945,15 +1945,7 @@ Write values that belong together, such as an input and its target, in one write
 </table>
 <p>The host reads any port of the run that sends, connected or not. Reading a connected port observes a value in the middle of the network without changing it.</p>
 <h3 id="subscribe">subscribe<a class="headerlink" href="#subscribe" title="Permanent link">&para;</a></h3>
-<pre class="mermaid"><code>sequenceDiagram
-    participant N as Node
-    participant H as Host (subscribe)
-    Note over H: gets the latest value v0 at once
-    N--&gt;&gt;H: send(v1)
-    Note over H: gets v1 and handles it
-    N--&gt;&gt;H: send(v2)
-    N--&gt;&gt;H: send(v3)
-    Note over H: gets v3, the latest when it is done (v2 is skipped)</code></pre>
+<p><code>subscribe</code> yields the latest value immediately when called, then each newer value as it arrives. If the port updates multiple times while you handle a value, intermediate values are skipped and the next iteration yields the latest one.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">clock</span> <span class="o">=</span> <span class="n">Clock</span><span class="p">()</span>  <span class="c1"># a node runs by itself, without a network</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">with</span> <span class="n">mujou</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">clock</span><span class="p">)</span> <span class="k">as</span> <span class="n">run</span><span class="p">:</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">received</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>

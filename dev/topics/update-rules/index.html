@@ -1869,28 +1869,25 @@
 </tbody>
 </table>
 <h2 id="relay-targets">Relaying the target<a class="headerlink" href="#relay-targets" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Avoid: the target on a port of its own</label><label for="__tabbed_1_2">Write instead: one message</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<pre class="mermaid"><code>sequenceDiagram
-    participant H as hidden
-    participant O as output
-    H-&gt;&gt;O: activity h (sample 2)
-    Note over O: the target port still holds y of sample 1
-    O-&gt;&gt;O: compares the prediction for sample 2 with y of sample 1
-    H-&gt;&gt;O: target y (sample 2)</code></pre>
-</div>
-<div class="tabbed-block">
-<pre class="mermaid"><code>sequenceDiagram
-    participant H as hidden
-    participant O as output
-    H-&gt;&gt;O: h, y, time (sample 2)
-    O-&gt;&gt;O: compares the prediction with its own target
-    O-&gt;&gt;H: e, time
-    H-&gt;&gt;H: learns only from the error whose time is that of the input it holds</code></pre>
-</div>
-</div>
-</div>
+<p>Because nodes run asynchronously, sending the activity <code>h</code> and the target <code>y</code> on separate ports lets them get out of step. Carrying <code>y</code> and <code>time</code> in the same message as <code>h</code> keeps predictions, targets, and errors matched to the same sample.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Avoid: target on a separate port</td>
+<td><code>output</code> can read <code>h</code> of sample 2 while the target port still holds <code>y</code> of sample 1, comparing across different samples</td>
+</tr>
+<tr>
+<td>Recommended: <code>h</code>, <code>y</code>, and <code>time</code> in one message</td>
+<td><code>output</code> compares against the same sample's <code>y</code> and returns <code>(e, time)</code>; <code>hidden</code> learns only from an error whose <code>time</code> matches the input it holds</td>
+</tr>
+</tbody>
+</table>
 <p>The nodes of <code>mujou.pc</code> also carry <code>y</code>, <code>mask</code> and <code>time</code> in the same message as the activity, a <a class="autorefs autorefs-internal" title="Activity" href="../../api/pc/#mujou.pc.msg.Activity"><code>pc.msg.Activity</code></a>.</p>
 <p><code>recv()</code> returns the latest value whether or not it is new, so a node that learns once from each sample tells a new one by its time (<a href="../ports/#new-or-reread">A new value, or the same one again</a>).</p>
 <h2 id="learnclock"><code>pc.clock.LearnClock</code><a class="headerlink" href="#learnclock" title="Permanent link">&para;</a></h2>

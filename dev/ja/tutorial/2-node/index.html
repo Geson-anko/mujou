@@ -646,7 +646,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -764,7 +764,7 @@
   <a href="#noise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        雑音を足すとき
+        ノイズを加える場合
       
     </span>
   </a>
@@ -802,7 +802,7 @@
   <a href="#chain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2 つ並べる
+        2 つ直列につなぐ
       
     </span>
   </a>
@@ -871,7 +871,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1758,7 +1758,7 @@
   <a href="#noise" class="md-nav__link">
     <span class="md-ellipsis">
       
-        雑音を足すとき
+        ノイズを加える場合
       
     </span>
   </a>
@@ -1796,7 +1796,7 @@
   <a href="#chain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2 つ並べる
+        2 つ直列につなぐ
       
     </span>
   </a>
@@ -1835,9 +1835,9 @@
 
 
 <h1 id="-2-ノードを書く">🧩 2. ノードを書く<a class="headerlink" href="#-2-ノードを書く" title="Permanent link">&para;</a></h1>
-<p>状態が微分方程式に従うリーク積分器 <code>Leaky</code> を書き、2 つ並べて走らせる。どのノードも守る規則は <a href="../../concepts/#rules">Mujou の仕組み</a> にある。</p>
+<p>状態が微分方程式に従うリーク積分器 <code>Leaky</code> を実装し 2 つ直列につないで実行する。すべてのノードが守る規則は <a href="../../concepts/#rules">Mujou の仕組み</a> にある。</p>
 <h2 id="node">ノード<a class="headerlink" href="#node" title="Permanent link">&para;</a></h2>
-<p><code>Leaky</code> は入力 <span class="arithmatex">\(u\)</span> を時定数 <span class="arithmatex">\(\tau\)</span> で追い、状態 <span class="arithmatex">\(x\)</span> は次の微分方程式に従う。</p>
+<p><code>Leaky</code> は時定数 <span class="arithmatex">\(\tau\)</span> で入力 <span class="arithmatex">\(u\)</span> に追従する。状態 <span class="arithmatex">\(x\)</span> は次の微分方程式に従う。</p>
 <div class="arithmatex">\[
 \frac{dx}{dt} = \frac{u - x}{\tau}
 \]</div>
@@ -1871,12 +1871,12 @@
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># a copy: changing x later does not change it</span>
 </code></pre></div>
 <h2 id="dt"><code>dt</code> に比例して更新する<a class="headerlink" href="#dt" title="Permanent link">&para;</a></h2>
-<p><code>dt</code> は一定でなく、マシンが混むと伸びる（<a href="../../concepts/#time">Mujou の仕組み</a>）ので、更新は常に <code>dt</code> に比例させる。</p>
+<p><code>dt</code> は一定ではなくマシンの負荷が高いと長くなる（<a href="../../concepts/#time">Mujou の仕組み</a>）。そのため更新は常に <code>dt</code> に比例させる。</p>
 <figure class="mujou-diagram">
-<svg viewBox="0 0 640 250" role="img" aria-label="更新の速さが違う 2 つのノード。1 回あたりの刻みを固定すると速いノードほど速く変化し、dt に比例させると両方が同じ曲線に乗る">
+<svg viewBox="0 0 640 250" role="img" aria-label="更新頻度が異なる 2 つのノード。更新幅を固定すると速いノードほど速く変化し、dt に比例させると両方が同じ曲線に沿う">
 <line class="mujou-axis" x1="50" y1="190" x2="300" y2="190"/>
 <line class="mujou-axis" x1="50" y1="190" x2="50" y2="40"/>
-<text class="mujou-label" x="175.0" y="24" text-anchor="middle">1 回あたりの刻みを固定（避ける）</text>
+<text class="mujou-label" x="175.0" y="24" text-anchor="middle">1 回の更新幅を固定（避ける）</text>
 <polyline class="mujou-lane" style="fill: none; stroke-dasharray: 4 4" points="50,190 52.5,185.4 55,181 57.5,176.7 60,172.5 62.5,168.5 65,164.6 67.5,160.9 70,157.2 72.5,153.7 75,150.3 77.5,147 80,143.8 82.5,140.8 85,137.8 87.5,134.9 90,132.1 92.5,129.4 95,126.8 97.5,124.3 100,121.9 102.5,119.5 105,117.2 107.5,115 110,112.9 112.5,110.8 115,108.8 117.5,106.9 120,105.1 122.5,103.2 125,101.5 127.5,99.8 130,98.2 132.5,96.6 135,95.1 137.5,93.6 140,92.2 142.5,90.8 145,89.4 147.5,88.2 150,86.9 152.5,85.7 155,84.5 157.5,83.4 160,82.3 162.5,81.2 165,80.2 167.5,79.2 170,78.3 172.5,77.3 175,76.4 177.5,75.6 180,74.7 182.5,73.9 185,73.1 187.5,72.4 190,71.6 192.5,70.9 195,70.3 197.5,69.6 200,68.9 202.5,68.3 205,67.7 207.5,67.1 210,66.6 212.5,66 215,65.5 217.5,65 220,64.5 222.5,64 225,63.6 227.5,63.1 230,62.7 232.5,62.3 235,61.9 237.5,61.5 240,61.1 242.5,60.8 245,60.4 247.5,60.1 250,59.7 252.5,59.4 255,59.1 257.5,58.8 260,58.5 262.5,58.2 265,58 267.5,57.7 270,57.5 272.5,57.2 275,57 277.5,56.7 280,56.5 282.5,56.3 285,56.1 287.5,55.9 290,55.7 292.5,55.5 295,55.3 297.5,55.2 300,55"/>
 <circle style="fill: var(--md-typeset-a-color)" cx="75" cy="150.3" r="4"/>
 <circle style="fill: var(--md-typeset-a-color)" cx="100" cy="121.9" r="4"/>
@@ -1913,9 +1913,9 @@
 <rect style="fill: var(--md-accent-fg-color)" x="606" y="51" width="8" height="8"/>
 <text class="mujou-note" x="610" y="206" text-anchor="end">時刻 →</text>
 <circle style="fill: var(--md-typeset-a-color)" cx="60" cy="232" r="4"/>
-<text class="mujou-note" x="70" y="236">ノード A（速く回る）</text>
+<text class="mujou-note" x="70" y="236">ノード A（更新が速い）</text>
 <rect style="fill: var(--md-accent-fg-color)" x="216" y="228" width="8" height="8"/>
-<text class="mujou-note" x="230" y="236">ノード B（遅く回る）</text>
+<text class="mujou-note" x="230" y="236">ノード B（更新が遅い）</text>
 <line class="mujou-lane" style="fill: none; stroke-dasharray: 4 4" x1="380" y1="232" x2="410" y2="232"/>
 <text class="mujou-note" x="416" y="236">連続時間の解</text>
 </svg>
@@ -1924,15 +1924,15 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">避ける</label><label for="__tabbed_1_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1 回あたりの刻みを固定する: 速く回るノードほど速く変化する</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1 回の更新幅を固定する: 更新が速いノードほど速く変化する</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="mf">0.001</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># dt を切り捨てる: 切った分の時間が失われ、連続時間の解からずれる（例外は下の「長い dt でも安定に保つ」）</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># dt を切り捨てる: 切り捨てた分の時間が失われ、連続時間の解からずれる（例外は下の「長い dt でも安定に保つ」を参照）</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="nb">min</span><span class="p">(</span><span class="n">dt</span><span class="p">,</span> <span class="mf">0.001</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># dt に比例させる。dx/dt = f(x) の最も簡単な更新は陽的 Euler 法 x += dt * f(x)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># dt に比例させる。dx/dt = f(x) に対する最も単純な更新は陽的 Euler 法 x += dt * f(x)</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="n">dt</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau</span>
 </code></pre></div>
 </div>
@@ -1942,46 +1942,46 @@
 <table>
 <thead>
 <tr>
-<th>使うとき</th>
+<th>条件</th>
 <th>方法</th>
 <th>例</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>厳密解がある</td>
-<td>厳密解で <code>dt</code> だけ進める</td>
-<td><code>Leaky</code>（下の式）</td>
+<td>厳密解がある場合</td>
+<td>厳密解で <code>dt</code> 分進める</td>
+<td><code>Leaky</code>（下式）</td>
 </tr>
 <tr>
-<td>厳密解が無い</td>
-<td>1 回の <code>on_update</code> の中で <code>dt</code> を安定な長さ以下の <code>n</code> 個の刻みに分け、<code>n</code> 回更新する</td>
-<td><a href="../4-learn-in-a-node/#learn-by-time">4. ノードの中で学習する</a></td>
+<td>厳密解がない場合</td>
+<td>1 回の <code>on_update</code> 内で、安定な刻み幅以下になるよう <code>dt</code> を <code>n</code> 個のステップに分割して <code>n</code> 回更新する</td>
+<td><a href="../4-learn-in-a-node/#learn-by-time">4. ノード内で学習する</a></td>
 </tr>
 <tr>
-<td>不安定さがほかのノードとの結合から来る</td>
-<td>失う時間と引き換えに、自分が使う <code>dt</code> に上限を設ける。受け取る値は <code>dt</code> の間一定なので、刻みを分けても安定にならない</td>
-<td><code>mujou.pc</code> のノードの <code>max_dt</code>（<a href="../../topics/pc-concepts/#time-constants">TimeConstants</a>）</td>
+<td>他ノードとの結合により不安定になる場合</td>
+<td>時間が失われるのを許容し、使用する <code>dt</code> に上限を設ける。受信値は <code>dt</code> の間一定のため、刻みを分割しても安定しない</td>
+<td><code>mujou.pc</code> 各ノードの <code>max_dt</code>（<a href="../../topics/pc-concepts/#time-constants">TimeConstants</a>）</td>
 </tr>
 </tbody>
 </table>
 <div class="arithmatex">\[
 x \leftarrow x + \left(1 - e^{-\Delta t / \tau}\right)(u - x)
 \]</div>
-<p><code>Leaky</code> はこの式で更新する。<span class="arithmatex">\(u\)</span> が一定の間は厳密で、係数 <span class="arithmatex">\(1 - e^{-\Delta t / \tau}\)</span> はどんな <code>dt</code> でも 1 未満なので、<span class="arithmatex">\(x\)</span> は <span class="arithmatex">\(u\)</span> を行き過ぎない。</p>
-<h3 id="noise">雑音を足すとき<a class="headerlink" href="#noise" title="Permanent link">&para;</a></h3>
-<p>連続時間の更新に雑音を足すときは、変化を <code>dt</code> に、雑音の標準偏差を <span class="arithmatex">\(\sqrt{dt}\)</span> に比例させ、結果をノードの更新頻度によらないものにする。</p>
+<p><code>Leaky</code> はこの式で更新する。<span class="arithmatex">\(u\)</span> が一定の間は厳密解となり、係数 <span class="arithmatex">\(1 - e^{-\Delta t / \tau}\)</span> は任意の <code>dt</code> で 1 未満であるため <span class="arithmatex">\(x\)</span> は <span class="arithmatex">\(u\)</span> をオーバーシュートしない。</p>
+<h3 id="noise">ノイズを加える場合<a class="headerlink" href="#noise" title="Permanent link">&para;</a></h3>
+<p>連続時間の更新にノイズを加えるときは、変化量を <code>dt</code> に、ノイズの標準偏差を <span class="arithmatex">\(\sqrt{dt}\)</span> に比例させる。これにより、結果がノードの更新頻度に依存しなくなる。</p>
 <h2 id="state">状態<a class="headerlink" href="#state" title="Permanent link">&para;</a></h2>
-<p>テンソルの属性（<code>self.x</code>）は自動で状態に入り、引数から決めた設定（<code>self.tau</code>）は入らない（<a href="../6-save-and-resume/#custom-state">何が状態になるか</a>）。</p>
+<p>テンソル属性（<code>self.x</code>）は自動的に状態に含まれ、引数から設定した値（<code>self.tau</code>）は含まれない（<a href="../6-save-and-resume/#custom-state">何が状態になるか</a>）。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">避ける</label><label for="__tabbed_2_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 新しいテンソルを代入し直す: optimizer などの参照は古いテンソルを指したまま残る</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># 新しいテンソルを再代入: optimizer などの参照が古いテンソルを指したまま残る</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># その場で更新する（+=、copy_ など）</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">dt</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">tau</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">u</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># インプレースで更新する（+=、copy_ など）</span>
 </code></pre></div>
 </div>
 </div>
@@ -1990,27 +1990,27 @@ x \leftarrow x + \left(1 - e^{-\Delta t / \tau}\right)(u - x)
 <table>
 <thead>
 <tr>
-<th>場面</th>
+<th>状況</th>
 <th>周期の決め方</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>後ろのノードが見る遅れ（最大でおよそ 1 周期）を小さくする</td>
-<td>時定数より十分短く。<code>Leaky</code> の既定は <code>tau</code> より短い 1 ms</td>
+<td>下流から見た遅延（最大約 1 周期）を小さく抑える場合</td>
+<td>時定数より十分短く設定する。<code>Leaky</code> の既定値は <code>tau</code> より短い 1 ms</td>
 </tr>
 <tr>
-<td>周期を持つノード（センサーなど）から入力を受ける鎖</td>
-<td>後ろのノードの周期は入力の周期以下。後ろのノードは次の入力が来るまで同じ入力を読むため</td>
+<td>周期を持つノード（センサーなど）から入力を受けるチェーン</td>
+<td>下流ノードの周期は入力側の周期以下にする。次の入力が到着するまで同じ値を読み続けるため</td>
 </tr>
 <tr>
-<td>待ってはいけないノード</td>
+<td>待機してはならないノード</td>
 <td><code>period=0.0</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>period=0.0</code> のノードは CPU のコアを 1 つ使い切る（<a class="autorefs autorefs-internal" title="mujou.Node" href="../../api/node-and-ports/#mujou.Node"><code>Node</code></a>）。</p>
-<h2 id="chain">2 つ並べる<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
+<p><code>period=0.0</code> のノードは CPU コアを 1 つ使い切る（<a class="autorefs autorefs-internal" title="mujou.Node" href="../../api/node-and-ports/#mujou.Node"><code>Node</code></a>）。</p>
+<h2 id="chain">2 つ直列につなぐ<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">LeakyChain</span><span class="p">(</span><span class="n">Network</span><span class="p">):</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""``u -&gt; a -&gt; b -&gt;``: two leaky integrators with the time constant ``tau``."""</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
@@ -2021,35 +2021,7 @@ x \leftarrow x + \left(1 - e^{-\Delta t / \tau}\right)(u - x)
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="o">.</span><span class="n">next</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="o">.</span><span class="n">prev</span><span class="p">)</span>
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">next</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">a</span><span class="o">.</span><span class="n">prev</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="o">.</span><span class="n">next</span>
 </code></pre></div>
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 262" role="img" aria-label="入力を 0 から 1 に切り替えた後の a と b の出力。a は 1 - exp(-t/τ)、b はさらに遅れて立ち上がり、どちらも 1 に近づく">
-<line class="mujou-axis" x1="70" y1="190" x2="590" y2="190"/>
-<line class="mujou-axis" x1="70" y1="190" x2="70" y2="30"/>
-<line class="mujou-lane" style="fill: none; stroke-dasharray: 4 4" x1="70" y1="40" x2="590" y2="40"/>
-<text class="mujou-note" x="62" y="44" text-anchor="end">1</text>
-<text class="mujou-note" x="62" y="194" text-anchor="end">0</text>
-<text class="mujou-note" x="70" y="208" text-anchor="middle">0</text>
-<text class="mujou-note" x="174" y="208" text-anchor="middle">1τ</text>
-<text class="mujou-note" x="278" y="208" text-anchor="middle">2τ</text>
-<text class="mujou-note" x="382" y="208" text-anchor="middle">3τ</text>
-<text class="mujou-note" x="486" y="208" text-anchor="middle">4τ</text>
-<text class="mujou-note" x="590" y="208" text-anchor="middle">5τ</text>
-<text class="mujou-label" x="590" y="228" text-anchor="end">切り替えからの時間 →</text>
-<polyline style="fill: none; stroke: var(--md-typeset-a-color); stroke-width: 2.5" points="70,190 75.2,182.7 80.4,175.7 85.6,169.1 90.8,162.8 96,156.8 101.2,151.1 106.4,145.7 111.6,140.5 116.8,135.6 122,131 127.2,126.5 132.4,122.3 137.6,118.3 142.8,114.5 148,110.9 153.2,107.4 158.4,104.1 163.6,101 168.8,98 174,95.2 179.2,92.5 184.4,89.9 189.6,87.5 194.8,85.2 200,83 205.2,80.9 210.4,78.9 215.6,77 220.8,75.2 226,73.5 231.2,71.8 236.4,70.3 241.6,68.8 246.8,67.4 252,66.1 257.2,64.8 262.4,63.6 267.6,62.4 272.8,61.3 278,60.3 283.2,59.3 288.4,58.4 293.6,57.5 298.8,56.6 304,55.8 309.2,55 314.4,54.3 319.6,53.6 324.8,52.9 330,52.3 335.2,51.7 340.4,51.1 345.6,50.6 350.8,50.1 356,49.6 361.2,49.1 366.4,48.7 371.6,48.3 376.8,47.9 382,47.5 387.2,47.1 392.4,46.8 397.6,46.4 402.8,46.1 408,45.8 413.2,45.5 418.4,45.3 423.6,45 428.8,44.8 434,44.5 439.2,44.3 444.4,44.1 449.6,43.9 454.8,43.7 460,43.5 465.2,43.4 470.4,43.2 475.6,43 480.8,42.9 486,42.7 491.2,42.6 496.4,42.5 501.6,42.4 506.8,42.2 512,42.1 517.2,42 522.4,41.9 527.6,41.8 532.8,41.8 538,41.7 543.2,41.6 548.4,41.5 553.6,41.4 558.8,41.4 564,41.3 569.2,41.2 574.4,41.2 579.6,41.1 584.8,41.1 590,41"/>
-<polyline style="fill: none; stroke: var(--md-accent-fg-color); stroke-width: 2.5" points="70,190 75.2,189.8 80.4,189.3 85.6,188.5 90.8,187.4 96,186 101.2,184.5 106.4,182.7 111.6,180.8 116.8,178.7 122,176.5 127.2,174.1 132.4,171.7 137.6,169.2 142.8,166.6 148,164 153.2,161.3 158.4,158.6 163.6,155.9 168.8,153.1 174,150.4 179.2,147.6 184.4,144.9 189.6,142.1 194.8,139.4 200,136.7 205.2,134 210.4,131.4 215.6,128.8 220.8,126.2 226,123.7 231.2,121.2 236.4,118.7 241.6,116.3 246.8,114 252,111.7 257.2,109.4 262.4,107.2 267.6,105.1 272.8,103 278,100.9 283.2,98.9 288.4,96.9 293.6,95 298.8,93.2 304,91.4 309.2,89.6 314.4,87.9 319.6,86.3 324.8,84.7 330,83.1 335.2,81.6 340.4,80.1 345.6,78.7 350.8,77.3 356,76 361.2,74.7 366.4,73.4 371.6,72.2 376.8,71 382,69.9 387.2,68.8 392.4,67.7 397.6,66.7 402.8,65.7 408,64.7 413.2,63.8 418.4,62.9 423.6,62 428.8,61.2 434,60.4 439.2,59.6 444.4,58.9 449.6,58.1 454.8,57.4 460,56.8 465.2,56.1 470.4,55.5 475.6,54.9 480.8,54.3 486,53.7 491.2,53.2 496.4,52.7 501.6,52.2 506.8,51.7 512,51.2 517.2,50.8 522.4,50.4 527.6,49.9 532.8,49.5 538,49.2 543.2,48.8 548.4,48.4 553.6,48.1 558.8,47.8 564,47.5 569.2,47.2 574.4,46.9 579.6,46.6 584.8,46.3 590,46.1"/>
-<line class="mujou-lane" x1="122" y1="190" x2="122" y2="40"/>
-<line class="mujou-lane" x1="174" y1="190" x2="174" y2="40"/>
-<line class="mujou-lane" x1="226" y1="190" x2="226" y2="40"/>
-<line class="mujou-lane" x1="278" y1="190" x2="278" y2="40"/>
-<text class="mujou-note" x="200" y="24" text-anchor="middle">τ/2 ごとに 4 回読む</text>
-<line style="fill: none; stroke: var(--md-typeset-a-color); stroke-width: 2.5" x1="90" y1="246" x2="120" y2="246"/>
-<text class="mujou-note" x="126" y="250">a: 1 − e^(−t/τ)</text>
-<line style="fill: none; stroke: var(--md-accent-fg-color); stroke-width: 2.5" x1="300" y1="246" x2="330" y2="246"/>
-<text class="mujou-note" x="336" y="250">b: 1 − e^(−t/τ)(1 + t/τ)</text>
-</svg>
-<figcaption>入力を時刻 0 で 0 から 1 に切り替えた後の厳密解（<code>leaky.py</code> の <code>step_response</code>）</figcaption>
-</figure>
-
+<p>入力を 0 から 1 に切り替えると、厳密解では <code>a</code> が <span class="arithmatex">\(1 - e^{-t/\tau}\)</span> で立ち上がり、<code>b</code> が <span class="arithmatex">\(1 - e^{-t/\tau}(1 + t/\tau)\)</span> でさらに遅れて追従してどちらも 1 に近づく。</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="mf">0.05</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">net</span> <span class="o">=</span> <span class="n">LeakyChain</span><span class="p">(</span><span class="n">tau</span><span class="p">)</span>
@@ -2078,11 +2050,11 @@ x \leftarrow x + \left(1 - e^{-\Delta t / \tau}\right)(u - x)
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/leaky.py
 </code></pre></div>
-<p>マシンが混んでいると、ノードが切り替えの後にまだ送っていないことがあり、出力の時刻と <code>start</code> の差は負になる。そのときは切り替え前の厳密解 0 と比べる。</p>
+<p>マシンの負荷が高いと、入力の切り替え後にノードがまだ値を送信しておらず、出力時刻と <code>start</code> の差が負になることがある。その場合は切り替え前の厳密解 0 と比較する。</p>
 <h2 id="次へ">次へ<a class="headerlink" href="#次へ" title="Permanent link">&para;</a></h2>
 <ul>
-<li>このノードを決定的にテストする: <a href="../3-test/">3. ノードをテストする</a></li>
-<li>Port の詳細（spec、初期値、組になる値）: <a href="../../topics/ports/">Port と Channel</a></li>
+<li>このノードの決定的なテスト: <a href="../3-test/">3. ノードをテストする</a></li>
+<li>Port の詳細（spec、初期値、値の組）: <a href="../../topics/ports/">Port と Channel</a></li>
 <li>ノードの seed、デバイス、スレッド: <a href="../../topics/threads-and-devices/">スレッドとデバイス</a></li>
 </ul>
 

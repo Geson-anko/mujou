@@ -1800,11 +1800,13 @@
 
 <h1 id="-errors-and-shutdown">🚨 Errors and Shutdown<a class="headerlink" href="#-errors-and-shutdown" title="Permanent link">&para;</a></h1>
 <h2 id="stop">One node's exception stops everything<a class="headerlink" href="#stop" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart TB
-    E["A hook of a node raises&lt;br/&gt;(on_update, on_start, state_dict or any other)"] --&gt; L["Logged"]
-    L --&gt; X["Each node finishes its running hook, stops, and calls on_exception()&lt;br/&gt;without waiting for the others; the nodes that did not raise too"]
-    X --&gt;|"once every on_exception() has returned"| S["on_stop() on every node&lt;br/&gt;the one that raised included"]
-    E --&gt; H["The host gets NetworkError&lt;br/&gt;__cause__ is the first exception"]</code></pre>
+<p>When any hook of a node raises (<code>on_update</code>, <code>on_start</code>, <code>state_dict</code>, or any other), the whole run stops in the following order:</p>
+<ol>
+<li>The exception is logged.</li>
+<li>Each node finishes its running hook, stops, and calls <code>on_exception()</code> without waiting for the others (including nodes that did not raise).</li>
+<li>Once every <code>on_exception()</code> has returned, <code>on_stop()</code> runs on every node (including the one that raised).</li>
+</ol>
+<p>The host receives a <a class="autorefs autorefs-internal" title="mujou.NetworkError" href="../../api/run/#mujou.NetworkError"><code>NetworkError</code></a> whose <code>__cause__</code> is the first exception.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">"""What happens when a node raises.</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="sd">The whole run stops: every node's ``on_exception``, then its ``on_stop``, is</span>
@@ -1938,17 +1940,8 @@
 <p>A node whose single <code>on_update</code> is long (heavy BP, say) delays every pause for the state, since each node finishes its running <code>on_update</code> before it pauses.</p>
 </div>
 <h2 id="exit">Interpreter exit<a class="headerlink" href="#exit" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>sequenceDiagram
-    participant I as Interpreter
-    participant T as Other non-daemon threads
-    participant M as Mujou
-    participant N as Every node
-    I-&gt;&gt;T: waits for them to end
-    Note over T: a thread iterating over subscribe&lt;br/&gt;does not end until its run ends
-    I-&gt;&gt;M: shut the run down
-    M-&gt;&gt;N: on_stop()
-    N--&gt;&gt;M: every on_stop returns
-    M--&gt;&gt;I: done</code></pre>
+<p>When the interpreter exits, it first waits for other non-daemon threads to end. After they end, Mujou shuts the run down and waits for <code>on_stop()</code> to return on every node before the interpreter exits.</p>
+<p>Note that a non-daemon thread iterating over <code>subscribe</code> does not end until its run ends.</p>
 
 
 

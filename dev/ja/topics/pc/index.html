@@ -641,7 +641,7 @@
   <span class="md-ellipsis">
     
   
-    1. ネットワークを走らせる
+    1. ネットワークを実行する
   
 
     
@@ -725,7 +725,7 @@
   <span class="md-ellipsis">
     
   
-    4. ノードの中で学習する
+    4. ノード内で学習する
   
 
     
@@ -1230,7 +1230,7 @@
   <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ノードに入れるモジュール
+        ノードに組み込むモジュール
       
     </span>
   </a>
@@ -1246,7 +1246,7 @@
   <a href="#reset" class="md-nav__link">
     <span class="md-ellipsis">
       
-        新しく始めるサンプル: reset
+        新規サンプルの開始: reset
       
     </span>
   </a>
@@ -1257,12 +1257,12 @@
   <a href="#choose-time-constants" class="md-nav__link">
     <span class="md-ellipsis">
       
-        時定数を決める
+        時定数の決め方
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="時定数を決める">
+    <nav class="md-nav" aria-label="時定数の決め方">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1285,7 +1285,7 @@
   <a href="#optimizer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        optimizer を選ぶ
+        optimizer の選び方
       
     </span>
   </a>
@@ -1296,7 +1296,7 @@
   <a href="#choose-relaxer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        relaxer を選ぶ
+        relaxer の選び方
       
     </span>
   </a>
@@ -1318,7 +1318,7 @@
   <a href="#one-stream-as-a-batch-of-consecutive-samples" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1 本のストリームを連続したサンプルのバッチで流す
+        1 本のストリームの連続サンプルをバッチ化する
       
     </span>
   </a>
@@ -1340,7 +1340,7 @@
   <a href="#own-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        自分のノードを書く
+        独自ノードの実装
       
     </span>
   </a>
@@ -1797,7 +1797,7 @@
   <a href="#modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ノードに入れるモジュール
+        ノードに組み込むモジュール
       
     </span>
   </a>
@@ -1813,7 +1813,7 @@
   <a href="#reset" class="md-nav__link">
     <span class="md-ellipsis">
       
-        新しく始めるサンプル: reset
+        新規サンプルの開始: reset
       
     </span>
   </a>
@@ -1824,12 +1824,12 @@
   <a href="#choose-time-constants" class="md-nav__link">
     <span class="md-ellipsis">
       
-        時定数を決める
+        時定数の決め方
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="時定数を決める">
+    <nav class="md-nav" aria-label="時定数の決め方">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1852,7 +1852,7 @@
   <a href="#optimizer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        optimizer を選ぶ
+        optimizer の選び方
       
     </span>
   </a>
@@ -1863,7 +1863,7 @@
   <a href="#choose-relaxer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        relaxer を選ぶ
+        relaxer の選び方
       
     </span>
   </a>
@@ -1885,7 +1885,7 @@
   <a href="#one-stream-as-a-batch-of-consecutive-samples" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1 本のストリームを連続したサンプルのバッチで流す
+        1 本のストリームの連続サンプルをバッチ化する
       
     </span>
   </a>
@@ -1907,7 +1907,7 @@
   <a href="#own-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        自分のノードを書く
+        独自ノードの実装
       
     </span>
   </a>
@@ -1935,56 +1935,49 @@
 
 
 <h1 id="-pc-alm">🧠 PC-ALM<a class="headerlink" href="#-pc-alm" title="Permanent link">&para;</a></h1>
-<p><code>mujou.pc</code> は PyTorch のモデルをノードに分け、PC-ALM（Augmented Lagrangian Predictive Coding、<a href="https://pub.sakana.ai/pc-alm/">https://pub.sakana.ai/pc-alm/</a>）で学習させる。仕組みは <a href="../pc-concepts/">mujou.pc の仕組み</a>、使い方は <a href="../../tutorial/5-learn-with-pc/">5. PC-ALM で学習する</a> にあり、このページは値の決め方を扱う。</p>
+<p><code>mujou.pc</code> は PyTorch モデルをノードに分割し、PC-ALM（Augmented Lagrangian Predictive Coding、<a href="https://pub.sakana.ai/pc-alm/">https://pub.sakana.ai/pc-alm/</a>）で学習する。仕組みは <a href="../pc-concepts/">mujou.pc の仕組み</a>、使い方は <a href="../../tutorial/5-learn-with-pc/">5. PC-ALM で学習する</a> を参照。本ページでは各設定値の決め方を解説する。</p>
 <h2 id="nodes">ノード<a class="headerlink" href="#nodes" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    H1["ホスト"] --&gt;|"Sample"| I["input&lt;br/&gt;pc.Input"]
-    subgraph C["pc.Chain(m0, m1, m2)"]
-        direction LR
-        I --&gt; L0["layer0&lt;br/&gt;pc.Layer(m0)"] --&gt; L1["layer1&lt;br/&gt;pc.Layer(m1)"] --&gt; O["output&lt;br/&gt;pc.Output(m2)"]
-    end
-    O --&gt;|"Prediction"| H2["ホスト"]</code></pre>
-<p><a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> の子の名前 <code>input</code>・<code>layer0</code>・…・<code>output</code> は <code>run.state_dict()</code> のパスにもなる。</p>
+<p><a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>pc.Chain</code></a> の子ノード名 <code>input</code>・<code>layer0</code>・…・<code>output</code> は <code>run.state_dict()</code> のパスにもそのまま使われる。</p>
 <h3 id="build-by-hand">ノードを 1 つずつ組む<a class="headerlink" href="#build-by-hand" title="Permanent link">&para;</a></h3>
-<p><code>pc.Chain</code> は全ノードを同じ周期で動かすので、周期を変える場合や鎖でない形にする場合は <code>pc.Input</code>・<code>pc.Layer</code>・<code>pc.Output</code> を 1 つずつ組んでつなぐ。<code>pc.show</code> で見せるなら、<code>mujou.Network</code> とあわせて <a class="autorefs autorefs-internal" title="Shown" href="../../api/pc/#mujou.pc.Shown"><code>pc.Shown</code></a> を継承し、<code>Input</code> の <code>prev</code> と <code>Output</code> の <code>next</code> をネットワークの <code>prev</code> と <code>next</code> として公開する。</p>
-<h3 id="modules">ノードに入れるモジュール<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h3>
+<p><code>pc.Chain</code> は全ノードを同じ周期で実行する。ノードごとに周期を変える場合やチェーン以外の構成にする場合は、<code>pc.Input</code>・<code>pc.Layer</code>・<code>pc.Output</code> を個別に作成して接続する。<code>pc.show</code> でサンプルを提示するには <code>mujou.Network</code> とあわせて <a class="autorefs autorefs-internal" title="Shown" href="../../api/pc/#mujou.pc.Shown"><code>pc.Shown</code></a> を継承し、<code>Input</code> の <code>prev</code> と <code>Output</code> の <code>next</code> をネットワークの <code>prev</code> と <code>next</code> として公開する。</p>
+<h3 id="modules">ノードに組み込むモジュール<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>モジュール</th>
-<th>扱い</th>
-<th>理由・注意</th>
+<th>可否・対応</th>
+<th>理由・注意点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>バッチの各サンプルを独立に扱う <code>nn.Module</code>（1 層、層を重ねたもの、残差ブロック）</td>
-<td>使える</td>
+<td>バッチの各サンプルを独立に扱う <code>nn.Module</code>（1 層、多層スタック、残差ブロック）</td>
+<td>使用可能</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>LayerNorm</code></td>
-<td>使える</td>
+<td>使用可能</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>Dropout</code>、<code>BatchNorm</code></td>
-<td>使えない</td>
-<td>training mode でサンプルを落としたり混ぜたりする</td>
+<td>使用不可</td>
+<td>training mode でドロップやサンプル間の混合が発生</td>
 </tr>
 <tr>
-<td>学ばせないパラメータ</td>
-<td><code>requires_grad=False</code> にする</td>
+<td>学習させないパラメータ</td>
+<td><code>requires_grad=False</code> を設定</td>
 <td>—</td>
 </tr>
 <tr>
 <td>重みの初期化</td>
-<td>モジュールを作るときに済ませる</td>
-<td>ノードは初期化しない</td>
+<td>モジュール作成時に実施</td>
+<td>ノードによる初期化なし</td>
 </tr>
 </tbody>
 </table>
-<h2 id="reset">新しく始めるサンプル: <code>reset</code><a class="headerlink" href="#reset" title="Permanent link">&para;</a></h2>
+<h2 id="reset">新規サンプルの開始: <code>reset</code><a class="headerlink" href="#reset" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1994,39 +1987,46 @@
 </thead>
 <tbody>
 <tr>
-<td>シャッフルしたバッチ、独立なサンプル</td>
-<td>すべて True</td>
+<td>シャッフル済みバッチ、独立サンプル</td>
+<td>全サンプル <code>True</code></td>
 </tr>
 <tr>
-<td>各フレームが前に続くストリーム</td>
-<td>False。エピソードの最初のフレームだけ True</td>
+<td>各フレームが連続するストリーム</td>
+<td><code>False</code>（エピソードの先頭フレームのみ <code>True</code>）</td>
 </tr>
 <tr>
-<td>テストのバッチ</td>
-<td>学習と同じく True</td>
+<td>テスト用バッチ</td>
+<td>学習時と同様 <code>True</code></td>
 </tr>
 </tbody>
 </table>
-<pre class="mermaid"><code>flowchart TD
-    W["ノードがその書き込みを初めて見た更新"] --&gt; Q{"そのサンプルの reset"}
-    Q --&gt;|"True"| Z["r と lam を 0 に（1 回だけ）&lt;br/&gt;credit は 0 から溜まり直す"]
-    Q --&gt;|"False"| K["r と lam を保つ&lt;br/&gt;credit をフレームからフレームへ引き継ぐ"]
-    SKIP["ノードが見なかった書き込み&lt;br/&gt;（更新する前にホストが次を書いた）"] --&gt; N["リセットされない"]</code></pre>
-<h2 id="choose-time-constants">時定数を決める<a class="headerlink" href="#choose-time-constants" title="Permanent link">&para;</a></h2>
-<pre class="mermaid"><code>flowchart LR
-    H["tau.h"] --&gt; R["tau.r = tau.h"]
-    H --&gt; LAM["tau.lam = tau.h / 2"]
-    R --&gt; P["周期 = tau.period"]
-    H --&gt; P
-    P --&gt; MAX["max_dt = tau.max_dt"]
-    LAM --&gt; MAX
-    P --&gt; S["見せる時間 = S 周期"]
-    S --&gt; LI["learn_interval"]
-    S --&gt; OPT["optimizer の tau"]</code></pre>
 <table>
 <thead>
 <tr>
-<th>値（意味は <a href="../pc-concepts/#time-constants">TimeConstants</a>）</th>
+<th>ケース</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ノードが書き込みを初めて参照した更新（<code>reset=True</code>）</td>
+<td><code>r</code> と <code>lam</code> を 0 に初期化（1 回のみ）。credit は 0 から再蓄積</td>
+</tr>
+<tr>
+<td>ノードが書き込みを初めて参照した更新（<code>reset=False</code>）</td>
+<td><code>r</code> と <code>lam</code> を維持。credit を前フレームから引き継ぎ</td>
+</tr>
+<tr>
+<td>ノードが参照しなかった書き込み（更新前にホストが次の値を書き込んだ場合）</td>
+<td>リセットなし</td>
+</tr>
+</tbody>
+</table>
+<h2 id="choose-time-constants">時定数の決め方<a class="headerlink" href="#choose-time-constants" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>設定値（意味は <a href="../pc-concepts/#time-constants">TimeConstants</a>）</th>
 <th>決め方</th>
 <th>MNIST</th>
 </tr>
@@ -2034,7 +2034,7 @@
 <tbody>
 <tr>
 <td><code>tau.h</code></td>
-<td>最初に決める。ほかはここから決まる</td>
+<td>最初に決定（他の値はここから決まる）</td>
 <td>4 ms</td>
 </tr>
 <tr>
@@ -2064,39 +2064,39 @@
 
   
       property
-  " href="../../api/pc/#mujou.pc.TimeConstants.max_dt"><code>tau.max_dt</code></a>（上の組なら 1 周期）</td>
+  " href="../../api/pc/#mujou.pc.TimeConstants.max_dt"><code>tau.max_dt</code></a>（上記の設定なら 1 周期）</td>
 <td>2 ms</td>
 </tr>
 <tr>
-<td>見せる時間</td>
-<td><code>S</code> 周期。<code>S</code> は <a href="#credit">credit の往復</a> <code>2 × hops</code> 周期より数周期長くする</td>
-<td>16 周期、32 ms</td>
+<td>提示時間</td>
+<td><code>S</code> 周期（<code>S</code> は <a href="#credit">credit の往復</a> の <code>2 × hops</code> 周期より数周期長く設定）</td>
+<td>16 周期（32 ms）</td>
 </tr>
 <tr>
 <td><code>learn_interval</code></td>
-<td>見せる時間の半分より長く、見せる時間より短く、<code>2 × hops × 周期</code> より長くする（下の表）。MNIST は見せる時間の 3/4</td>
+<td>提示時間の半分より長く、提示時間未満、かつ <code>2 × hops × 周期</code> より長く設定（下表）。MNIST では提示時間の 3/4</td>
 <td>24 ms</td>
 </tr>
 <tr>
 <td>optimizer の <code>tau</code></td>
-<td><code>tau.h</code> よりずっと長くする（重みは活動が落ち着いた後の <code>delta</code> で学ぶ）。値は <a href="#optimizer">換算の表</a></td>
+<td><code>tau.h</code> より十分長く設定（重みは活動が収束した後の <code>delta</code> で学習）。具体的な値は <a href="#optimizer">換算表</a> を参照</td>
 <td><code>pc.optim.SGD(tau=0.32)</code></td>
 </tr>
 </tbody>
 </table>
 <figure class="mujou-diagram">
-<svg viewBox="0 0 640 210" role="img" aria-label="MNIST で 1 バッチを見せる 32 ms。ホストは 0 ms に書き、32 ms に次を書く。ノードは 2 ms ごとに更新する。credit の往復は最大 12 ms。learn_interval は見せる時間の半分の 16 ms と見せる時間 32 ms の間に置き、MNIST では 24 ms で学ぶ">
+<svg viewBox="0 0 640 210" role="img" aria-label="MNIST で 1 バッチを提示する 32 ms のタイムライン。ホストは 0 ms で書き込み、32 ms で次を書き込む。ノードは 2 ms ごとに更新する。credit の往復は最大 12 ms。learn_interval は提示時間の半分の 16 ms から提示時間 32 ms の間に設定し、MNIST では 24 ms で学習する">
 <text class="mujou-label" x="10" y="54">ホスト</text>
 <line class="mujou-lane" x1="90" y1="50" x2="620" y2="50"/>
 <g class="mujou-tick-b"><line x1="90" y1="38" x2="90" y2="62"/><line x1="602" y1="38" x2="602" y2="62"/></g>
-<text class="mujou-note" x="94" y="30">書く</text>
-<text class="mujou-note" x="602" y="30" text-anchor="end">次を書く</text>
+<text class="mujou-note" x="94" y="30">書き込み</text>
+<text class="mujou-note" x="602" y="30" text-anchor="end">次の書き込み</text>
 <text class="mujou-label" x="10" y="114">ノード</text>
 <rect x="346" y="94" width="256" height="32" style="fill: var(--md-accent-fg-color--transparent)"/>
 <line class="mujou-lane" x1="90" y1="110" x2="620" y2="110"/>
 <g class="mujou-tick-a"><line x1="122" y1="100" x2="122" y2="120"/><line x1="154" y1="100" x2="154" y2="120"/><line x1="186" y1="100" x2="186" y2="120"/><line x1="218" y1="100" x2="218" y2="120"/><line x1="250" y1="100" x2="250" y2="120"/><line x1="282" y1="100" x2="282" y2="120"/><line x1="314" y1="100" x2="314" y2="120"/><line x1="346" y1="100" x2="346" y2="120"/><line x1="378" y1="100" x2="378" y2="120"/><line x1="410" y1="100" x2="410" y2="120"/><line x1="442" y1="100" x2="442" y2="120"/><line x1="506" y1="100" x2="506" y2="120"/><line x1="538" y1="100" x2="538" y2="120"/><line x1="570" y1="100" x2="570" y2="120"/><line x1="602" y1="100" x2="602" y2="120"/></g>
 <g class="mujou-tick-b"><line x1="474" y1="90" x2="474" y2="130"/></g>
-<text class="mujou-note" x="474" y="144" text-anchor="middle">学ぶ（24 ms）</text>
+<text class="mujou-note" x="474" y="144" text-anchor="middle">学習（24 ms）</text>
 <path class="mujou-brace" d="M 92 92 Q 92 84 100 84 L 274 84 Q 282 84 282 92"/>
 <text class="mujou-note" x="186" y="78" text-anchor="middle">credit の往復 ≤ 2 × 3 × 2 ms = 12 ms</text>
 <line class="mujou-axis" x1="90" y1="160" x2="620" y2="160"/>
@@ -2104,8 +2104,8 @@
 <text class="mujou-note" x="282" y="176" text-anchor="middle">12 ms</text>
 <text class="mujou-note" x="346" y="176" text-anchor="middle">S/2 = 16 ms</text>
 <text class="mujou-note" x="602" y="176" text-anchor="end">S = 32 ms</text>
-<text class="mujou-note" x="474" y="196" text-anchor="middle">learn_interval を置く範囲</text>
-<text class="mujou-label" x="90" y="206">実行のタイマー →</text>
+<text class="mujou-note" x="474" y="196" text-anchor="middle">learn_interval の設定範囲</text>
+<text class="mujou-label" x="90" y="206">実行タイマー →</text>
 </svg>
 </figure>
 
@@ -2113,66 +2113,66 @@
 <thead>
 <tr>
 <th><code>learn_interval</code></th>
-<th>結果</th>
+<th>挙動</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>見せる時間の半分より短い</td>
-<td>1 バッチで 2 回以上学ぶ</td>
+<td>提示時間の半分未満</td>
+<td>1 バッチあたり 2 回以上学習</td>
 </tr>
 <tr>
-<td>見せる時間の半分より長く、見せる時間より短い</td>
-<td>1 バッチに 1 回学ぶ（勧める範囲）</td>
+<td>提示時間の半分より長く、提示時間未満</td>
+<td>1 バッチあたり 1 回学習（推奨範囲）</td>
 </tr>
 <tr>
-<td>見せる時間以上</td>
-<td>先に次のバッチが書かれ、ノードは一度も学ばない</td>
+<td>提示時間以上</td>
+<td>次のバッチが先に書き込まれ、ノードは学習しない</td>
 </tr>
 <tr>
-<td><code>2 × hops × 周期</code> より短い</td>
-<td>検査はしない。credit が戻る前に学び、入力に近いノードは credit の一部からしか学べない</td>
+<td><code>2 × hops × 周期</code> 未満</td>
+<td>チェックなし。credit が戻りきる前に学習するため、入力側のノードは一部の credit からしか学習しない</td>
 </tr>
 <tr>
 <td><code>None</code></td>
-<td>毎回の更新で学ぶ。入力がフレームごとに変わるストリーム向け。ストリームに適した値はまだ測っていない</td>
+<td>更新ごとに毎回学習。フレームごとに入力が変わるストリーム向け（ストリームでの適切な値は未測定）</td>
 </tr>
 </tbody>
 </table>
-<p><code>hops</code> は <code>Input</code> から <code>Output</code> までの接続の数で、<code>pc.Chain</code> ではモジュールの数と同じ（MNIST は 3）。どのノードも 1 周期ごとに forward と VJP を 1 回ずつ計算するので、大きいノードを少なく置くほど 1 バッチに要る周期は少ない（<a href="../pc-benchmarks/#node-count">ノードの数と周期</a>）。</p>
+<p><code>hops</code> は <code>Input</code> から <code>Output</code> までの接続数であり、<code>pc.Chain</code> ではモジュール数と一致する（MNIST では 3）。各ノードは 1 周期ごとに forward と VJP を 1 回ずつ計算するため、大きなノードを少数配置するほど 1 バッチあたりに必要な周期数は減る（<a href="../pc-benchmarks/#node-count">ノードの数と周期</a>）。</p>
 <h3 id="credit">credit の往復<a class="headerlink" href="#credit" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>実行の仕方</th>
-<th>credit が 1 ホップ戻る時間</th>
-<th>往復（入力が <code>Output</code> まで進み、credit が先頭の <code>Layer</code> まで戻る）</th>
+<th>実行方法</th>
+<th>credit が 1 ホップ戻る所要時間</th>
+<th>往復（入力が <code>Output</code> に到達し、credit が先頭 <code>Layer</code> に戻るまで）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a class="autorefs autorefs-internal" title="step" href="../../api/run/#mujou.ManualRun.step"><code>ManualRun.step(dt)</code></a>（1 ステップに全ノードが 1 回）</td>
+<td><a class="autorefs autorefs-internal" title="step" href="../../api/run/#mujou.ManualRun.step"><code>ManualRun.step(dt)</code></a>（1 ステップで全ノードが 1 回）</td>
 <td>1 ステップ</td>
-<td>ちょうど <code>2 × hops</code> ステップ</td>
+<td>正確に <code>2 × hops</code> ステップ</td>
 </tr>
 <tr>
-<td><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a>、全ノードの周期が同じ</td>
+<td><a class="autorefs autorefs-internal" title="mujou.run" href="../../api/run/#mujou.run"><code>mujou.run</code></a>（全ノード同一周期）</td>
 <td>最大 1 周期</td>
-<td>約 <code>hops</code> 周期（上限は <code>2 × hops</code> 周期）</td>
+<td>約 <code>hops</code> 周期（最大 <code>2 × hops</code> 周期）</td>
 </tr>
 <tr>
-<td>周期が違う</td>
-<td>行き先のノードの約 1 周期まで</td>
-<td>上限だけ言える</td>
+<td>ノードごとに異なる周期</td>
+<td>転送先ノードの約 1 周期以内</td>
+<td>上限のみ算出可能</td>
 </tr>
 </tbody>
 </table>
-<h2 id="optimizer">optimizer を選ぶ<a class="headerlink" href="#optimizer" title="Permanent link">&para;</a></h2>
+<h2 id="optimizer">optimizer の選び方<a class="headerlink" href="#optimizer" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>optimizer</th>
-<th><code>elapsed</code> 秒の 1 回の学習</th>
+<th><code>elapsed</code> 秒あたりの 1 回の学習ステップ</th>
 </tr>
 </thead>
 <tbody>
@@ -2183,7 +2183,7 @@
   
       dataclass
   " href="../../api/pc/#mujou.pc.optim.SGD"><code>pc.optim.SGD(tau=..., tau_m=None)</code></a></td>
-<td><code>p -= (elapsed / tau) * g</code>。<code>tau_m</code> を渡すと <code>g</code> の代わりに、勾配を時定数 <code>tau_m</code> で平均した <code>m_hat</code>（momentum）</td>
+<td><code>p -= (elapsed / tau) * g</code>。<code>tau_m</code> 指定時は <code>g</code> の代わりに時定数 <code>tau_m</code> で平均化した勾配 <code>m_hat</code>（momentum）を使用</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="RMSProp
@@ -2192,7 +2192,7 @@
   
       dataclass
   " href="../../api/pc/#mujou.pc.optim.RMSProp"><code>pc.optim.RMSProp(tau=..., tau_v=..., eps=1e-8)</code></a></td>
-<td>学習率 <code>elapsed / tau</code> の RMSProp。二乗平均の <code>v</code> は時定数 <code>tau_v</code> で減衰する</td>
+<td>学習率 <code>elapsed / tau</code> の RMSProp。二乗平均 <code>v</code> は時定数 <code>tau_v</code> で減衰</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="AdamW
@@ -2201,7 +2201,7 @@
   
       dataclass
   " href="../../api/pc/#mujou.pc.optim.AdamW"><code>pc.optim.AdamW(tau=..., tau_m=..., tau_v=..., ...)</code></a></td>
-<td>学習率 <code>elapsed / tau</code> の AdamW。moment の <code>m</code> と <code>v</code> は時定数 <code>tau_m</code> と <code>tau_v</code> で減衰する</td>
+<td>学習率 <code>elapsed / tau</code> の AdamW。モーメント <code>m</code>・<code>v</code> は時定数 <code>tau_m</code>・<code>tau_v</code> で減衰</td>
 </tr>
 <tr>
 <td><a class="autorefs autorefs-internal" title="TimeScaled
@@ -2210,48 +2210,48 @@
   
       dataclass
   " href="../../api/pc/#mujou.pc.optim.TimeScaled"><code>pc.optim.TimeScaled(optimizer, scale=...)</code></a></td>
-<td><code>optimizer</code> を <code>elapsed * scale</code> 秒ぶん進める（<a href="#one-stream-as-a-batch-of-consecutive-samples">1 本のストリーム</a>）</td>
+<td><code>optimizer</code> を <code>elapsed * scale</code> 秒分進める（<a href="#one-stream-as-a-batch-of-consecutive-samples">1 本のストリームのバッチ化</a>）</td>
 </tr>
 </tbody>
 </table>
-<p><code>Δt</code> は 2 回の学習の間の時間で、1 バッチに 1 回学ぶなら見せる時間。</p>
+<p><code>Δt</code> は学習ステップ間の経過時間であり、1 バッチあたり 1 回学習する場合は提示時間と等しい。</p>
 <table>
 <thead>
 <tr>
 <th>optimizer</th>
-<th>ふるまい</th>
-<th>torch の値からの換算</th>
-<th><code>mujou.pc</code> で測った例</th>
+<th>挙動</th>
+<th>PyTorch からの換算式</th>
+<th><code>mujou.pc</code> での測定例</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>SGD</td>
-<td>勾配に比例して動かす</td>
-<td><code>tau</code> = 見せる時間 / 1 バッチあたりの学習率</td>
+<td>勾配に比例して更新</td>
+<td><code>tau</code> = 提示時間 / 1 バッチあたりの学習率</td>
 <td><a href="../pc-benchmarks/#mnist">MNIST</a></td>
 </tr>
 <tr>
-<td>SGD の momentum</td>
-<td>勾配をおよそ直近 <code>tau_m</code> 秒で平均し、学習率は変えない。勾配が一定なら momentum 無しと同じだけ動く</td>
-<td><code>torch.optim.SGD(lr, momentum=beta, dampening=beta)</code> から <code>tau = Δt / lr</code>、<code>tau_m = -Δt / ln(beta)</code>。torch の既定の <code>dampening=0</code> に合わせるなら <code>tau = (1 - beta) * Δt / lr</code></td>
-<td>まだ測っていない</td>
+<td>SGD (momentum)</td>
+<td>勾配を直近約 <code>tau_m</code> 秒で平均し、学習率は維持（勾配が一定なら momentum なしと同じ更新幅）</td>
+<td><code>torch.optim.SGD(lr, momentum=beta, dampening=beta)</code> の場合は <code>tau = Δt / lr</code>、<code>tau_m = -Δt / ln(beta)</code>。既定の <code>dampening=0</code> に合わせる場合は <code>tau = (1 - beta) * Δt / lr</code></td>
+<td>未測定</td>
 </tr>
 <tr>
 <td>RMSProp</td>
-<td>勾配をその二乗平均の平方根で割る。momentum と weight decay は無い。各重みを 1 回に最大でおよそ <code>elapsed / tau</code> 動かす</td>
-<td><code>torch.optim.RMSprop(lr, alpha, eps)</code> から <code>tau = Δt / lr</code>、<code>tau_v = -Δt / ln(alpha)</code></td>
-<td>まだ測っていない</td>
+<td>勾配を二乗平均平方根で正規化（momentum・weight decay なし）。各重みを 1 回あたり最大約 <code>elapsed / tau</code> 更新</td>
+<td><code>torch.optim.RMSprop(lr, alpha, eps)</code> の場合は <code>tau = Δt / lr</code>、<code>tau_v = -Δt / ln(alpha)</code></td>
+<td>未測定</td>
 </tr>
 <tr>
 <td>AdamW</td>
-<td>勾配の大きさによらず、各重みを 1 回におよそ <code>elapsed / tau</code> 動かす</td>
-<td><code>torch.optim.AdamW</code> の <code>lr</code>・<code>betas</code> から <code>tau = Δt / lr</code>、<code>tau_m = -Δt / ln(beta1)</code>、<code>tau_v = -Δt / ln(beta2)</code>。<code>Δt</code> が一定なら歩みは <code>torch.optim.AdamW</code> と同じ</td>
+<td>勾配の大きさに依存せず、各重みを 1 回あたり約 <code>elapsed / tau</code> 更新</td>
+<td><code>torch.optim.AdamW</code> の <code>lr</code>・<code>betas</code> から <code>tau = Δt / lr</code>、<code>tau_m = -Δt / ln(beta1)</code>、<code>tau_v = -Δt / ln(beta2)</code>。<code>Δt</code> が一定なら更新ステップは <code>torch.optim.AdamW</code> と一致</td>
 <td><a href="../pc-benchmarks/#cifar-10">CIFAR-10</a></td>
 </tr>
 </tbody>
 </table>
-<p>ノードに学ばせないときは、optimizer の <code>tau</code> を無限大にせず <code>learn_interval=math.inf</code> を渡す。</p>
+<p>特定のノードで学習を無効にするには、optimizer の <code>tau</code> を無限大にするのではなく <code>learn_interval=math.inf</code> を渡す。</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">避ける</label><label for="__tabbed_1_2">こう書く</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2259,26 +2259,26 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># その pc.Layer か pc.Output に渡す。pc.Chain は 1 つの learn_interval を全ノードに渡す</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 対象の pc.Layer または pc.Output に指定する（pc.Chain では全ノードに共通の learn_interval が適用される）</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">layer</span> <span class="o">=</span> <span class="n">pc</span><span class="o">.</span><span class="n">Layer</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="n">act_spec</span><span class="o">=</span><span class="n">spec</span><span class="p">,</span> <span class="n">tau</span><span class="o">=</span><span class="n">tau</span><span class="p">,</span> <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">learn_interval</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<h2 id="choose-relaxer">relaxer を選ぶ<a class="headerlink" href="#choose-relaxer" title="Permanent link">&para;</a></h2>
-<p><code>pc.Layer</code> と <code>pc.Chain</code> の <code>relaxer=</code> は省略でき、既定は <a class="autorefs autorefs-internal" title="Euler
+<h2 id="choose-relaxer">relaxer の選び方<a class="headerlink" href="#choose-relaxer" title="Permanent link">&para;</a></h2>
+<p><code>pc.Layer</code> と <code>pc.Chain</code> の <code>relaxer=</code> 引数は省略可能で、既定値は <a class="autorefs autorefs-internal" title="Euler
 
 
   
       dataclass
-  " href="../../api/pc/#mujou.pc.relax.Euler"><code>pc.relax.Euler</code></a>。<code>pc.Output</code> は <code>r</code> を持たないため relaxer を取らない。relaxer の仕組みと自作は <a href="../pc-concepts/#relaxer">mujou.pc の仕組み</a> を参照。</p>
+  " href="../../api/pc/#mujou.pc.relax.Euler"><code>pc.relax.Euler</code></a> である。<code>pc.Output</code> は <code>r</code> を持たないため <code>relaxer</code> 引数を持たない。relaxer の仕組みと自作方法は <a href="../pc-concepts/#relaxer">mujou.pc の仕組み</a> を参照。</p>
 <h2 id="batch">バッチ<a class="headerlink" href="#batch" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th><a class="autorefs autorefs-internal" title="Chain" href="../../api/pc/#mujou.pc.Chain"><code>batch</code></a></th>
-<th><code>x</code>（入力 784）</th>
-<th><code>y</code>（クラス 1 つ）</th>
+<th><code>x</code>（入力次元 784）</th>
+<th><code>y</code>（単一クラス）</th>
 <th><code>mask</code></th>
 <th>用途</th>
 </tr>
@@ -2289,36 +2289,36 @@
 <td><code>(784,)</code></td>
 <td><code>()</code></td>
 <td><code>()</code></td>
-<td>センサーのように 1 サンプルずつ受け取る</td>
+<td>センサー入力など 1 サンプルずつの処理</td>
 </tr>
 <tr>
 <td><code>64</code></td>
 <td><code>(64, 784)</code></td>
 <td><code>(64,)</code></td>
 <td><code>(64,)</code></td>
-<td>64 サンプル</td>
+<td>64 サンプルのバッチ</td>
 </tr>
 <tr>
 <td><code>(8, 4)</code></td>
 <td><code>(8, 4, 784)</code></td>
 <td><code>(8, 4)</code></td>
 <td><code>(8, 4)</code></td>
-<td>たとえば 8 個の環境それぞれに 4 エージェント。<code>batch=32</code> と同じに学ぶ</td>
+<td>8 環境 × 4 エージェントなどの多次元バッチ（<code>batch=32</code> と同等に学習）</td>
 </tr>
 <tr>
 <td><code>64</code></td>
 <td><code>(64, T, 784)</code></td>
 <td><code>(64,)</code></td>
 <td><code>(64,)</code></td>
-<td><code>T</code> ステップの系列 64 本。module が混ぜる時間はバッチでなくサンプルの次元</td>
+<td>長さ <code>T</code> ステップの系列 64 本（モジュール内で時間方向に扱う次元は、バッチではなくサンプル側の次元）</td>
 </tr>
 </tbody>
 </table>
-<h2 id="one-stream-as-a-batch-of-consecutive-samples">1 本のストリームを連続したサンプルのバッチで流す<a class="headerlink" href="#one-stream-as-a-batch-of-consecutive-samples" title="Permanent link">&para;</a></h2>
+<h2 id="one-stream-as-a-batch-of-consecutive-samples">1 本のストリームの連続サンプルをバッチ化する<a class="headerlink" href="#one-stream-as-a-batch-of-consecutive-samples" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>バッチ（<code>c = 4</code>。数字はストリームのサンプルの番号）</th>
+<th>バッチ（<code>c = 4</code>。数値はストリーム内のサンプル番号）</th>
 <th>行 0</th>
 <th>行 1</th>
 <th>行 2</th>
@@ -2327,21 +2327,21 @@
 </thead>
 <tbody>
 <tr>
-<td>1 つ目</td>
+<td>1 番目</td>
 <td>0</td>
 <td>1</td>
 <td>2</td>
 <td>3</td>
 </tr>
 <tr>
-<td>2 つ目</td>
+<td>2 番目</td>
 <td>4</td>
 <td>5</td>
 <td>6</td>
 <td>7</td>
 </tr>
 <tr>
-<td>3 つ目</td>
+<td>3 番目</td>
 <td>8</td>
 <td>9</td>
 <td>10</td>
@@ -2355,81 +2355,81 @@
 <th>手順</th>
 <th>設定</th>
 <th>理由</th>
-<th>1 サンプルずつ流すときとの違い</th>
+<th>1 サンプルずつの実行との違い</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>各バッチは、ストリームの 1 サンプル分の時間だけ見せる。これが見せる時間</td>
-<td>見せる時間まで <code>c</code> 倍にすると時間を二重に倍にし、重みが <code>c</code> 倍速く学びすぎる</td>
+<td>各バッチをストリームの 1 サンプル分の時間だけ提示する（これを提示時間とする）</td>
+<td>提示時間まで <code>c</code> 倍にすると時間が二重にスケールされ、重みの学習速度が <code>c</code> 倍速くなりすぎる</td>
 <td>—</td>
 </tr>
 <tr>
 <td>2</td>
-<td><code>optimizer</code> の時定数は、1 サンプルずつ流すときと同じくストリームの秒で書く</td>
-<td><code>TimeScaled</code> が <code>c</code> で割るので、割り忘れが起きない</td>
-<td>1 バッチの歩みは 1 サンプルずつの <code>c</code> 歩の和と比べ、<code>pc.optim.SGD</code> なら 1 次の近似で同じ、RMSProp と AdamW では 1〜約 <code>√c</code> 倍（平均した勾配はノイズが小さい）</td>
+<td><code>optimizer</code> の時定数は、1 サンプルずつ実行する場合と同じくストリームの秒単位で指定</td>
+<td><code>TimeScaled</code> が自動で <code>c</code> で割るため、換算漏れを防げる</td>
+<td>1 バッチでの更新幅は、1 サンプルずつ <code>c</code> ステップ進めた合計と比べ、<code>pc.optim.SGD</code> では 1 次近似で等しく、RMSProp と AdamW では 1〜約 <code>√c</code> 倍（勾配平均によりノイズが減るため）</td>
 </tr>
 <tr>
 <td>3</td>
-<td>学習するすべてのノードの optimizer を、同じ <a class="autorefs autorefs-internal" title="TimeScaled
+<td>学習する全ノードの optimizer を同一の <a class="autorefs autorefs-internal" title="TimeScaled
 
 
   
       dataclass
-  " href="../../api/pc/#mujou.pc.optim.TimeScaled"><code>pc.optim.TimeScaled(optimizer, scale=c)</code></a> で包む（<code>pc.Chain</code> なら <code>optimizer=</code>）</td>
-<td><code>scale</code> が違うノードは、ほかのノードより速く、または遅く学ぶ</td>
-<td>重みは <code>c</code> 歩の代わりに <code>c</code> 倍の時間を 1 歩で進む。<code>c</code> が大きいと、学習が遅れることも、学びすぎて不安定になることもある</td>
+  " href="../../api/pc/#mujou.pc.optim.TimeScaled"><code>pc.optim.TimeScaled(optimizer, scale=c)</code></a> でラップ（<code>pc.Chain</code> なら <code>optimizer=</code> に指定）</td>
+<td>ノードごとに <code>scale</code> が異なると学習速度にばらつきが生じる</td>
+<td>重みは <code>c</code> ステップ分ではなく <code>c</code> 倍の時間分を 1 ステップで更新。<code>c</code> が大きいと追従が遅れたり、過剰に更新されて不安定になったりする</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>tau.h</code>・<code>tau.r</code>・<code>tau.lam</code>・周期・<code>learn_interval</code> は、この見せる時間から<a href="#choose-time-constants">時定数を決める</a>のとおりに決める</td>
-<td>どれも run の秒のまま。<code>TimeScaled</code> が変えるのは重みの時間だけ</td>
-<td><code>reset</code> が False なら、各行は <code>c</code> 個前のサンプル（前のバッチの同じ行）から続く。直前のサンプルからではない</td>
+<td><code>tau.h</code>・<code>tau.r</code>・<code>tau.lam</code>・周期・<code>learn_interval</code> は、この提示時間を基準に <a href="#choose-time-constants">時定数の決め方</a> に従って設定</td>
+<td>これらはいずれも実行時間（run の秒）のまま扱う。<code>TimeScaled</code> が変換するのは重みの時間軸のみ</td>
+<td><code>reset</code> が <code>False</code> の場合、各行は直前のサンプルではなく <code>c</code> 個前のサンプル（前バッチの同じ行）から状態を引き継ぐ</td>
 </tr>
 </tbody>
 </table>
-<p>RMSProp と AdamW で歩みが大きすぎるなら <code>tau</code> を伸ばす。良い倍率はまだ測っていない。</p>
+<p>RMSProp や AdamW で更新幅が大きすぎる場合は <code>tau</code> を大きくする。適切な倍率は未測定である。</p>
 <h2 id="pitfalls">落とし穴<a class="headerlink" href="#pitfalls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>落とし穴</th>
 <th>症状</th>
-<th>対処</th>
+<th>対処法</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>バッチを鎖と損失の片方にしか渡さない（<code>batch</code> は spec の shape から読まれない）</td>
-<td>どこにも渡さないと各サンプルの credit が 1/64（64 サンプルのとき）。片方だけならエラー</td>
-<td><code>pc.Chain</code>（か <code>pc.Input</code>）と損失に同じ <code>batch</code></td>
+<td>チェーンまたは損失関数の片方にしか <code>batch</code> を渡さない（<code>batch</code> は spec の shape から自動推論されない）</td>
+<td>どちらにも渡さない場合、各サンプルの credit が 1/64 になる（64 サンプル時）。片方のみ渡すとエラー</td>
+<td><code>pc.Chain</code>（または <code>pc.Input</code>）と損失関数の両方に同じ <code>batch</code> を指定</td>
 </tr>
 <tr>
-<td>バッチで平均する損失（<code>nn.MSELoss()</code> など）を渡す</td>
-<td><code>pc.Output</code> が <code>ValueError</code></td>
-<td>サンプルごとの損失を返す <a class="autorefs autorefs-internal" title="MSELoss" href="../../api/pc/#mujou.pc.loss.MSELoss"><code>pc.loss.MSELoss(batch)</code></a> など</td>
+<td>バッチ平均を取る損失関数（<code>nn.MSELoss()</code> など）を渡す</td>
+<td><code>pc.Output</code> が <code>ValueError</code> を送出</td>
+<td>サンプルごとの損失を返す <a class="autorefs autorefs-internal" title="MSELoss" href="../../api/pc/#mujou.pc.loss.MSELoss"><code>pc.loss.MSELoss(batch)</code></a> などを使用</td>
 </tr>
 <tr>
-<td><code>Layer</code> の <code>next</code> から予測を読む</td>
-<td>ネットワークの予測は入っていない</td>
-<td><code>pc.Output</code> の <code>next</code>（<code>pc.Chain</code> なら <code>net.next</code>）</td>
+<td><code>Layer</code> の <code>next</code> から予測を読み取る</td>
+<td>ネットワークの最終予測は含まれていない</td>
+<td><code>pc.Output</code> の <code>next</code>（<code>pc.Chain</code> なら <code>net.next</code>）を参照</td>
 </tr>
 <tr>
-<td>最初のサンプルが届く前に読む</td>
-<td><code>mask</code> がすべて False の予測</td>
-<td><code>write</code> が返した時刻と <code>time</code> を照合する（<code>pc.show</code> と同じ）</td>
+<td>最初のサンプルが到達する前に読み取る</td>
+<td><code>mask</code> がすべて <code>False</code> の予測が返る</td>
+<td><code>write</code> の戻り値である時刻と予測の <code>time</code> を照合（<code>pc.show</code> と同様）</td>
 </tr>
 <tr>
-<td>負荷が高い</td>
-<td>発散か精度の低下。MNIST は <code>y_hat</code> が有限でなくなると止まるが、予測が有限のまま発散すると精度の低下としてしか見えない</td>
-<td>時間の速さを下げる。ほかに何も動いていない機械で回す（下の表）</td>
+<td>計算負荷が高い</td>
+<td>発散または精度低下。MNIST では <code>y_hat</code> が非有限値になると停止するが、予測値が有限のまま発散すると精度低下としてのみ現れる</td>
+<td>時間の速さを下げる。他に処理が動いていないマシンで実行（下表）</td>
 </tr>
 <tr>
-<td>シャッフルしたサンプルに <code>reset</code> を立てない</td>
-<td>入力に近いノードが関係のないサンプルの credit から学ぶ</td>
-<td>前に続かないサンプルには <code>reset</code> を True（<a href="#reset">reset</a>）</td>
+<td>シャッフル済みサンプルで <code>reset</code> を有効にしない</td>
+<td>入力側のノードが別サンプルの credit を誤って学習</td>
+<td>前のサンプルと連続しない場合は <code>reset</code> を <code>True</code> に設定（<a href="#reset">reset</a>）</td>
 </tr>
 </tbody>
 </table>
@@ -2447,30 +2447,30 @@
 </div>
 </div>
 </div>
-<p>あるノードが遅れると、隣のノードはその古いメッセージから学び続ける。わかっている原因は 2 つある。<code>max_dt</code> では防げない（1 回の更新で数える時間の上限で、超えた分は緩和からも重みの更新からも捨てられる）。</p>
+<p>いずれかのノードの処理が遅延すると、隣接ノードは古いメッセージを参照して学習し続ける。既知の原因は 2 つある。<code>max_dt</code> は 1 回の更新で計上する時間の上限を定め、超過分を緩和と重み更新の両方から切り捨てるだけなので、この問題は防げない。</p>
 <table>
 <thead>
 <tr>
 <th>負荷の原因</th>
-<th>観測</th>
-<th>対処</th>
+<th>観測された現象</th>
+<th>対処法</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>時間の速さが速すぎる</td>
-<td>例は <code>--time-scale</code> で実行のタイマーを速める。速すぎると最も遅いノードの計算が周期に収まらない。残差ブロックごとに切った CIFAR-10 では、周期を実時間 2 ms にすると更新の間隔が平均 1.1〜1.3 周期に延び、最大で 100 周期ほど止まり、精度が約 20 ポイント落ちた</td>
-<td><code>--watch</code>（MNIST）で 1 epoch 回し、警告が出ず発散もしない最も速い時間の速さを選ぶ</td>
+<td>時間の速さが大きすぎる</td>
+<td>サンプルでは <code>--time-scale</code> で実行タイマーを加速する。速すぎると最も遅いノードの計算が 1 周期に収まらなくなる。残差ブロック単位で分割した CIFAR-10 で周期を実時間 2 ms にしたところ、更新間隔が平均 1.1〜1.3 周期に伸び、最大約 100 周期のストールが発生し精度が約 20 ポイント低下</td>
+<td><code>--watch</code> 付きで 1 epoch 実行し（MNIST）、警告も発散も起きない最大の時間の速さを選択</td>
 </tr>
 <tr>
-<td>ほかのプロセスがコアを使っている</td>
-<td>コアを待つノードがあると、隣のノードが先に進む。32 コアの機械で時間の速さ 1 なら、busy loop 26 本と並べて 1 epoch を完走し、32 本では発散した。0.5 なら 32 本でも完走した</td>
-<td>ほかに何も動いていない機械で回すか、時間の速さを下げる</td>
+<td>他プロセスによる CPU コア競合</td>
+<td>コア割り当て待ちでノードが停滞すると、隣接ノードが先に進む。32 コア環境・時間の速さ 1 では、busy loop 26 本と並行して 1 epoch 完走したが 32 本で発散。時間の速さ 0.5 なら 32 本並行でも完走</td>
+<td>他プロセスが動いていないマシンで実行するか、時間の速さを下げる</td>
 </tr>
 </tbody>
 </table>
-<h2 id="own-node">自分のノードを書く<a class="headerlink" href="#own-node" title="Permanent link">&para;</a></h2>
-<p><code>pc.Layer</code> で書けないノード（入力が複数のノードなど）は、<a class="autorefs autorefs-internal" title="mujou.pc.functional" href="../../api/pc/#mujou.pc.functional"><code>pc.functional</code></a> の式と <a class="autorefs autorefs-internal" title="LearnClock" href="../../api/pc/#mujou.pc.clock.LearnClock"><code>pc.clock.LearnClock</code></a>、optimizer、relaxer を組み合わせて書く。1 回の更新の段は <a href="../pc-concepts/#layer-update">Layer の 1 回の更新</a> と同じにして、optimizer と relaxer はノードごとに bind し、bind したものをノードの間で共有しない。</p>
+<h2 id="own-node">独自ノードの実装<a class="headerlink" href="#own-node" title="Permanent link">&para;</a></h2>
+<p><code>pc.Layer</code> で表現できないノード（複数入力を持つノードなど）は、<a class="autorefs autorefs-internal" title="mujou.pc.functional" href="../../api/pc/#mujou.pc.functional"><code>pc.functional</code></a> の各演算と <a class="autorefs autorefs-internal" title="LearnClock" href="../../api/pc/#mujou.pc.clock.LearnClock"><code>pc.clock.LearnClock</code></a>、optimizer、relaxer を組み合わせて実装する。1 回の更新ステップの構成は <a href="../pc-concepts/#layer-update">Layer の 1 回の更新</a> に合わせ、optimizer と relaxer はノードごとにバインドしてノード間で共有しない。</p>
 <pre class="mermaid"><code>flowchart LR
     H1["ホスト"] --&gt;|"Sample"| I["inp&lt;br/&gt;pc.Input"]
     I --&gt;|"Activity"| A["a&lt;br/&gt;pc.Layer"]
@@ -2479,8 +2479,8 @@
     B --&gt;|"Activity → Port b"| M
     M --&gt;|"Activity"| O["out&lt;br/&gt;pc.Output"]
     O --&gt;|"Prediction"| H2["ホスト"]
-    M -.-&gt;|"g_a を送り返す（h_a の分）"| A
-    M -.-&gt;|"g_b を送り返す（h_b の分）"| B</code></pre>
+    M -.-&gt;|"g_a を返送（h_a 分）"| A
+    M -.-&gt;|"g_b を返送（h_b 分）"| B</code></pre>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">Merge</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="sd">"""``mu = module(cat(h_a, h_b))``: a node of PC-ALM with two inputs."""</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
@@ -2533,18 +2533,18 @@
 <table>
 <thead>
 <tr>
-<th><code>pc.Layer</code> との違い</th>
+<th><code>pc.Layer</code> との相違点</th>
 <th><code>Merge</code>（<code>examples/pc_merge.py</code>）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Port</td>
-<td>入力ごとに持つ（<code>a</code> と <code>b</code>）</td>
+<td>各入力に対応して個別に配置（<code>a</code> と <code>b</code>）</td>
 </tr>
 <tr>
 <td><code>g_in</code></td>
-<td><code>h_a</code> と <code>h_b</code> の幅で <code>g_a</code> と <code>g_b</code> に分け、それぞれの Port から送り返す</td>
+<td><code>h_a</code> と <code>h_b</code> の幅に応じて <code>g_a</code> と <code>g_b</code> に分割し、対応する Port から返送</td>
 </tr>
 </tbody>
 </table>
