@@ -26,7 +26,7 @@ tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
 2. **ブランチ作成** — `<種別>/<日付>/<内容>`。`main` に直接コミットしない
 3. **計画** — 複数モジュールにまたがるなら `implementation-planner` に委譲する。1 モジュールに収まるなら自分で計画する
 4. **実装** — 条件を満たせば `spec-test-author` ∥ `plan-implementer` を並列起動する（条件は skill `agent-team-startup`）
-5. **合流検証** — `just run`。あわせてサブエージェント書き込みの既知事故（ファイル末尾への `</content>` 混入）を grep で確認する
+5. **合流検証** — `just run` を実行する
 6. **レビュー** — `code-reviewer` に委譲する。学習則・局所性・非同期性に触れる変更なら `algorithm-reviewer` も並列に起動する。報告された指摘を裁定する
     - must-fix → `plan-implementer` に差し戻し
     - 構造改善（should-fix）→ `code-simplifier` に委譲

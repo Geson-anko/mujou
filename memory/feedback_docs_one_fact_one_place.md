@@ -37,4 +37,4 @@ awk '/^[[:space:]]*```/{f=!f;next} /<svg/{s=1} /<\/svg>/{s=0;next} !f&&!s&&NF' d
 
 **Why:** 同じ事実が何か所にもあると、読む量が増え、直すときに食い違う。API の事実は docstring と docs の 2 か所に書くと必ずずれる。
 
-**How to apply:** docs/ のページを書く・直すとき、まず事実の持ち主がどこかを決める。上限を超えたら、持ち主でない事実が残っていないかを先に疑う。図表の基準は [[feedback-docs-teaching-quality]]、改稿の分担は [[feedback-docs-structure-and-haiku-prose]]。
+**How to apply:** docs/ のページを書く・直すとき、まず事実の持ち主がどこかを決める。上限を超えたら、持ち主でない事実が残っていないかを先に疑う。図表の基準は [[feedback-docs-teaching-quality]]、改稿の分担は [[feedback-docs-structure-and-prose]]。

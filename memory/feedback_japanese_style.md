@@ -20,4 +20,4 @@ metadata:
 
 **Why:** 英語版を下敷きにした逐語的な文は、文法は正しくても日本語として読みにくい。yomiyasu のリンターはこの種の翻訳調を検出しない。
 
-**How to apply:** `docs/ja/` を書く・直すときは、まず `docs/ja/index.md` を読んで文体を合わせる。英語版の文の切れ目や語順に引きずられない。意味（条件・数値・言い切り）は変えない。言語の規則は [[feedback-doc-language]]、サイトの構成は [[project-docs-site]]。
+**How to apply:** `docs/ja/` を書く・直すときは、まず `docs/ja/index.md` を読んで文体を合わせる。英語版の文の切れ目や語順に引きずられない。Gemini で起きやすい「目的語のない他動詞」「主題と後半の述語のズレ」にも注意する（詳細は skill `yomiyasu` の `references/gemini-syntax.md`）。意味（条件・数値・言い切り）は変えない。言語の規則は [[feedback-doc-language]]、サイトの構成は [[project-docs-site]]。

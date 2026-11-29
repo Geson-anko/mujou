@@ -1,147 +1,110 @@
 # AGENTS.md
 
-このファイルは AI コーディングエージェント（Google Antigravity / Gemini）がこのリポジトリを扱う際のガイダンス。常時ロードされるので、手続きの詳細は skill に置き、ここには判断の拠り所だけを書く。
+Google Antigravity（Gemini）がこのリポジトリを扱う際の常駐ルール。詳細な手順は `.agents/skills/`、設計判断と経緯の正本は [memory/MEMORY.md](memory/MEMORY.md) に置き、ここには常に守るべき判断基準と不変条件だけを書く。
 
-## 応答言語
+## 応答と言語
 
-ユーザーへの応答は日本語で行う。
-
-- 散文・説明・要約・確認・質問・計画は日本語で書く
-- コード・コマンド・ファイルパス・識別子・ログ/エラーの引用は原語のまま残す
-- コミットメッセージ・PR タイトルは「Git 運用」の規約に従い、日本語化しない
-- 仕様書・計画書・skill・memory は日本語で書く
-- ユーザー向けドキュメント（`docs/`）の本文は英語（`docs/en/`）と日本語（`docs/ja/`）の両方で書く
-- docstring とコードのコメントは英語。API リファレンスは docstring から生成し、日本語のサイトでも英語のまま出す
+- **ユーザー応答・仕様書（`specs/`）・計画書・skill・`memory/`**：日本語で書く
+- **コード・コマンド・パス・識別子・ログ引用**：原語のまま残す
+- **コミットメッセージ・PR タイトル**：英語の規約形式 `<種別>(<スコープ>): <内容>`
+- **ユーザー向けドキュメント（`docs/`）**：英語（`docs/en/`）と日本語（`docs/ja/`）の両方。日本語文体は [docs/ja/index.md](docs/ja/index.md) 基準（[memory/feedback_japanese_style.md](memory/feedback_japanese_style.md)）
+- **docstring・コードコメント**：英語。API リファレンスは docstring から生成し、日本語サイトでも英語のまま出す
 
 ## プロジェクト概要
 
-`mujou` は **Asynchronous Distributed Deep Learning Library for Continuous Learning**。推論と学習が同時に行われ、知能に「無常」（常が無いこと）を実現する、PyTorch のような深層学習フレームワーク。
+`mujou` は **Asynchronous Distributed Deep Learning Library for Continuous Learning**（諸行無常の「無常」）。推論と学習を同時に進め、ストリームから学び続ける PyTorch ベースの深層学習フレームワーク（リアルタイム処理・ロボティクス向け）。
 
-- 名前は「諸行無常」の「無常」から取った。学習後に重みを固定して推論する従来の機械学習と違い、ストリームから学び続け、常に変化し続ける学習機械を作る
-- 狙う用途はリアルタイム処理・ロボティクスなど、生涯学習し続ける機械
-- 計算は**ノード**単位で行う。ノードの内側は同期的に計算し、ノード同士は非同期のメッセージでやり取りする。ノードは分散処理の最小単位で、ライフサイクル hook（`on_start` / `on_update(dt)` など）を override して書く。大きさはノードのクラスで決まり（既定はレイヤー、スタックも可、ニューロン単位は future work）、設定では分割しない
-- 既定の更新手法は **PC-ALM**（Augmented Lagrangian Predictive Coding、<https://pub.sakana.ai/pc-alm/>）。ただし暫定的な選択であり、更新手法は差し替えられるようにする。BP も 1 つのノードの内側に閉じた更新手法として扱える
+- **計算単位はノード**：ノード内は同期計算、ノード間は非同期メッセージ（lock 付き共有スロット）。ノードは `on_start` / `on_update(dt)` 等のライフサイクル hook を override して書く。粒度はクラスで決まり（既定はレイヤー、スタックも可、ニューロン単位は future work）、設定では自動分割しない
+- **更新手法は差し替え可能**：既定は暫定で **PC-ALM**（<https://pub.sakana.ai/pc-alm/>）。BP も 1 ノード内に閉じた更新手法として扱える
 
 ## 開発原則
 
-慎重さを速度に優先する。trivial なタスクでは判断で簡略化してよい。
+慎重さを速度に優先する。確認事項は推奨案で進め、質問は作業の区切りにまとめて提示する（[memory/feedback_questions_at_end.md](memory/feedback_questions_at_end.md)）。ただし破壊的操作・`main` への変更・外部公開は事前に確認する。
 
-### 1. 実装前に考える
-
-- 仮定を明示し、不確かな点は確認する。複数の解釈やトレードオフがあれば表に出す
-- より単純な解決策があれば提示する。不明瞭なまま実装を進めない
-
-### 2. シンプルさを優先
-
-- 要求されていない機能・柔軟性・抽象化を追加しない
-- 起こり得ないシナリオ向けの処理を増やさない。問題を解く最小限のコードにする
-
-### 3. 必要な範囲だけ変更
-
-- 周辺コードをついでに整形・リファクタしない。既存スタイルと公開インターフェースを尊重する
-- 自分の変更で生じた未使用コードだけを片付ける。diff の各行をユーザー要求へ直接トレースできる状態にする
-
-### 4. ゴール駆動
-
-検証可能な成功条件を先に置き、満たすまで実装と検証を繰り返す。複数ステップの作業では短い計画と各ステップの検証方法を示す。
+1. **実装前に根拠を確かめる**：推測でコードや仕様を補完しない。対象コード・`specs/`・`memory/MEMORY.md` を読んでから着手し、解釈が分かれる点とトレードオフを明示する
+2. **最小限・シンプルに保つ**：要求されていない機能・柔軟性・将来のための抽象化を足さない。起こり得ない内部状態の防御コードを書かない（0.x の間は互換シムを残さず消す）
+3. **diff を要求範囲に絞る**：周辺コードをついでに整形・リファクタしない。片付けるのは自分の変更で生じた未使用コードだけ。diff の全行をユーザー要求にトレースできる状態を保つ
+4. **ゴール駆動で検証する**：検証可能な成功条件を先に置き、`just run` が通るまで修正と検証を繰り返す
 
 ## 不変の原則
 
-### ノード間の局所性・非同期性を壊さない
+### ノード間の局所性・非同期性
 
-mujou の存在理由。ノードは自分の状態と隣接ノードからのメッセージだけで更新する。ノードをまたいで計算グラフを繋げない（`src/mujou/` でノードをまたぐ `.backward()` を書かない）。グローバルなバリア・学習/推論モードの固定・エポック前提の API を持ち込まない。例外は状態の取得・復元や観測のための停止と、`ManualRun`（`mujou.run_manually`）のステップ境界だけで、どちらもその実行のタイマーが止まっている間に限る。更新手法の正しさをこれらのバリアに頼らない。時間軸は実行ごとに 1 本で、1 つの実行の全ノード・全スロット・ホストの入力はその実行のタイマーを使う。既定はグローバルタイマー（復元した実行は、保存した時刻から始まる専用のタイマー）（`specs/execution-model.md`）。
+mujou の存在理由。破る必要がある場合は必ずユーザーに確認し、理由を `memory/` に残す。
 
-- ノードの内側は同期的に計算してよく、更新手法も自由に選べる（BP を含む）
-- 更新手法は差し替え可能にする。ノード・メッセージ・スケジューラに特定の学習則を焼き付けない
-- 既定の更新手法 PC-ALM の式・平衡点の性質・落とし穴: skill `pc-alm`
-- 実行モデルの不変条件・ノード内 autograd の書き方（`# mujou: local-autograd`）: skill `locality-and-async`
-- 違反しそうな箇所はフック（`posttooluse-locality-guard.py`）が警告する。破る必要があるときはユーザーに確認し、理由を `memory/` に残す
+- **許可**：ノード内部の同期計算と任意の更新手法（ノード内に閉じた autograd / BP を含む）。`src/mujou/` でノード内 autograd を使う行には `# mujou: local-autograd` と理由をコメントする
+- **禁止**：ノードをまたぐ計算グラフ・`.backward()`、ノード間のグローバルなバリア、学習/推論モードの固定、エポック前提の API、ノード・メッセージ・スケジューラへの特定学習則の焼き付け
+- **例外**：状態の取得・復元や観測のための停止、および `ManualRun`（`mujou.run_manually`）のステップ境界のみ（いずれもその実行のタイマーが止まっている間に限る）。更新手法の正しさをこれらのバリアに頼らない
+- **時間軸**：実行ごとに 1 本（既定はグローバルタイマー、復元した実行は保存時刻から始まる専用タイマー。`specs/execution-model.md`）
+- **詳細**：数理・平衡点・落とし穴は skill `pc-alm`、実行モデルの不変条件は skill `locality-and-async`。違反疑いはフック（`posttooluse-locality-guard.py`）が警告する
 
-### テスト
+### テスト・ドキュメント・カプセル化
 
-- 「損失が下がった」ではなく理論から導いたオラクル（有限差分、平衡点での BP 一致、α=0 で PC に退化）で検証する
-- 乱数とスケジュールを固定して決定的に保つ。`class TestXxx` に集約し、`tests/mujou/` は `src/mujou/` をミラーする
-- 詳細: skill `testing-strategy`
+- **テスト**：損失低下ではなく理論オラクル（有限差分・平衡点での BP 一致・$\\alpha = 0$ の PC 退化）で検証。乱数とスケジュールを固定し決定的に保つ。`class TestXxx` 集約、`tests/mujou/` は `src/mujou/` をミラー（skill `testing-strategy`）
+- **ドキュメント**：`specs/` は開発者向け設計仕様、`docs/` は実装済み公開 API の利用者ガイド、`examples/` は snippets（`--8<--`）取り込み用の手引きでテストでは実行しない（[memory/project_docs_site.md](memory/project_docs_site.md)）
+- **カプセル化**：内部実装と `__init__` 属性は原則 `_` prefix。外部から必要な名前だけ公開（skill `refactor-conventions`）
 
-### ドキュメント
+## アーキテクチャとツーリング
 
-- `specs/` は開発者向けの設計仕様（日本語）。設計判断とその理由を書き、まだ実装していない仕様も含む
-- `docs/` は利用者向けのドキュメント（mkdocs、英語と日本語）。実装済みの公開 API の使い方を書く。API リファレンスは docstring から生成する
-- 利用者向けのサンプルは `examples/` に置き、ページには snippets（`--8<--`）で取り込む。example は利用者への手引きで、テストでは実行しない（`examples/README.md`）
-- 詳細: [memory/project_docs_site.md](memory/project_docs_site.md)
-
-### カプセル化
-
-- 内部実装と `__init__` で設定する属性は原則 `_` prefix。外部から必要なものだけ public にする
-- 詳細: skill `refactor-conventions`
-
-## ツーリング
-
-- パッケージ・環境管理: `uv`（`uv.lock` をコミットする）。**`pip install` は使わない**（hook がブロックする）。依存追加は `uv add` / `uv add --dev`
-- Python: 3.14 以上。**開発は free-threaded 版の 3.14t で行う**（`.python-version` は 3.14t）。GIL ありの通常ビルドもサポートし、CI で両方を検証する
-- タスクランナー: `just`（1.58 以上。`[windows] set shell` 構文を使うため）
-- 型チェッカー: `pyright` を `src/` に対し strict
-- リンター/フォーマッター: `ruff`（line-length 88）。pre-commit: ruff、pyupgrade、mdformat、codespell、uv-lock、cargo fmt、cargo clippy ほか
-- コアは Rust で実装し、Python はインターフェース（PyO3 + maturin で拡張モジュール `mujou._native` にする。crate は純 Rust の `crates/mujou-core` と bindings の `crates/mujou-python` に分ける。`specs/native-core.md`）。利用者がやり取りする値は `torch.Tensor` と Python のスカラー（`int` / `float` / `bool` / `Timestamp`）だけで、コアの中の値の型と dtype は公開しない。torch とコアの間は DLPack で受け渡して読み書きとも必ずコピーし（送ったノード（ホストの write では読むノード）の CUDA device の上のテンソルは、CUDA のノードが読むなら device の上でコピーし、コアは中身を読まない値として持つ）、スカラーは bindings が直接読み書きする（[memory/project_native_core_rust.md](memory/project_native_core_rust.md)）
-- モジュールは公開する（`mujou/node.py`、`mujou/pc/layer.py` など）。private なのは Rust の拡張モジュール `mujou._native` だけ。公開 API は各パッケージの `__all__` と docs に載る名前で、利用者は `mujou.*` から import する（[memory/project_public_modules.md](memory/project_public_modules.md)）。PyTorch は必須の依存で（`import mujou` で読み込まれる）、ノード内の計算に全面的に採用する。torch を使わないのは Rust の拡張モジュール `mujou._native` と時刻まわり（`mujou.time` など）だけ。コアは device・stream・event を知らず、CUDA のノードが自分の device で CUDA のノードに送ったメッセージと、ホストが持ち主のノードの device で書いた値は device に置いたまま渡す（[memory/project_gpu_policy.md](memory/project_gpu_policy.md)）。利用者が継承するのは純 Python の `mujou.Node`。Rust は `Driver` を介して hook を呼ぶ（[memory/project_torch_module.md](memory/project_torch_module.md)）
+- **パッケージ管理**：`uv`（`uv.lock` をコミット）。**`pip install` は禁止**（hook がブロック）。依存追加は `uv add` / `uv add --dev`
+- **Python**：3.14 以上。開発は free-threaded 版の `3.14t`（`.python-version`）。GIL ありの通常ビルドも CI で両検証
+- **品質ツール**：`just`（1.58+）、`pyright`（`src/` は strict）、`ruff`（line-length 88）、`pre-commit`（ruff / pyupgrade / mdformat / codespell / uv-lock / cargo fmt / cargo clippy / stub チェック）
+- **Rust コアと Python IF**：純 Rust の `crates/mujou-core` + PyO3/maturin の `crates/mujou-python`（`mujou._native`）。利用者の値は `torch.Tensor` とスカラーのみで、DLPack 経由で読み書きとも必ずコピーする（[memory/project_native_core_rust.md](memory/project_native_core_rust.md)）
+- **モジュールと PyTorch / GPU**：private モジュールは `mujou._native` のみ（[memory/project_public_modules.md](memory/project_public_modules.md)）。PyTorch は必須依存で、利用者が継承するのは純 Python の `mujou.Node`（[memory/project_torch_module.md](memory/project_torch_module.md)）。CUDA デバイス間の転送ポリシーは [memory/project_gpu_policy.md](memory/project_gpu_policy.md)
 
 ## コマンド
 
-| レシピ                 | 内容                                                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `just setup`           | 開発環境のセットアップ（`uv venv` + `uv sync` + pre-commit install）                                           |
-| `just format`          | pre-commit フックを全ファイルに実行                                                                            |
-| `just test`            | `just test-rs` と `just test-py` の両方を実行する                                                              |
-| `just test-rs`         | Rust の workspace 全体に cargo test                                                                            |
-| `just doc-rs`          | Rust の doc comment を `cargo doc` で検査する（警告で失敗。壊れた intra-doc link や private な項目へのリンク） |
-| `just test-py`         | pytest（slow を含む全テスト、coverage 付き）                                                                   |
-| `just test-fast`       | cargo test と slow を除いた pytest。反復中に使う                                                               |
-| `just type`            | pyright（`src/` は strict、examples も含むほかは standard）                                                    |
-| `just run`             | format → test → doc-rs → type → docs-build。**コミット前の検証はこれ**                                         |
-| `just docs`            | ドキュメントのサイトを http://127.0.0.1:8000 で立ち上げる（ライブリロード）                                    |
-| `just docs-build`      | ドキュメントを厳密にビルドする（警告で失敗）                                                                   |
-| `just stub`            | `_native.pyi` を Rust の signature と doc comment から生成する。bindings を変えたら実行してコミット            |
-| `just container <cmd>` | dev container の中で、今いる checkout（main か worktree）の `<cmd>` を実行する。例: `just container just run`  |
+| レシピ                 | 内容                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `just setup`           | 開発環境セットアップ（`uv venv` + `uv sync` + pre-commit install）                                 |
+| `just format`          | pre-commit フックを全ファイルに実行                                                                |
+| `just test`            | `just test-rs` と `just test-py` を実行                                                            |
+| `just test-rs`         | Rust workspace の `cargo test`                                                                     |
+| `just doc-rs`          | Rust doc comment を `cargo doc` で厳密検査（警告で失敗）                                           |
+| `just test-py`         | pytest（slow を含む全テスト、coverage 付き）                                                       |
+| `just test-fast`       | `cargo test` と slow を除いた pytest（反復用）                                                     |
+| `just type`            | `pyright`（`src/` は strict、他は standard）                                                       |
+| `just run`             | format → test → doc-rs → type → docs-build。**コミット前の必須ゲート**                             |
+| `just docs`            | ドキュメントサイトを http://127.0.0.1:8000 で起動                                                  |
+| `just docs-build`      | ドキュメントを厳密ビルド（警告で失敗）                                                             |
+| `just stub`            | `_native.pyi` を Rust から再生成（bindings 変更時に実行してコミット）                              |
+| `just container <cmd>` | dev container 内で現 checkout（main / worktree）の `<cmd>` を実行（例: `just container just run`） |
 
-単一テスト: `uv run pytest tests/mujou/test_x.py -v` / キーワード: `uv run pytest -k "<expr>"`
+単一テスト: `uv run pytest tests/mujou/test_x.py -v` / 絞り込み: `uv run pytest -k "<expr>"`
 
 ## Git 運用
 
-- `main` から `<種別>/<日付>/<内容>` で分岐する（例: `feature/2026-10-11/pc-alm-layer`）。種別は `feature`, `fix`, `refactor`, `docs`, `chore`
-- `main` に直接 commit しない。main への merge はユーザー判断
-- リリースは `release/X.Y` ブランチに打つタグ `vX.Y.Z`（Publish のワークフローが Test PyPI → PyPI → GitHub Release）。hotfix は `release/X.Y` から切って release へ PR し、その後 release → main を merge する。手順は `CONTRIBUTING.md` の Releases（[memory/project_release_strategy.md](memory/project_release_strategy.md)）
-- 利用者に見える変更は `CHANGELOG.md` の `## [Unreleased]` に書く。リリースノートはここから自動で作る
-- commit は `<種別>(<スコープ>): <内容>`、1 commit 1 関心事。`just run` が通る前に commit しない
-- force push、`git reset --hard`、`--no-verify`、未確認の破壊的操作を行わない
+- **ブランチ**：`main` から `<種別>/<日付>/<内容>` で分岐（種別: `feature`, `fix`, `refactor`, `docs`, `chore`）。`main` へ直接 commit せず、merge はユーザー判断
+- **コミット**：`<種別>(<スコープ>): <内容>`、1 commit 1 関心事。`just run` 通過前に commit しない
+- **禁止**：force push、`git reset --hard`、`--no-verify`、未確認の破壊的操作
+- **リリース・変更履歴**：利用者に見える変更は `CHANGELOG.md` の `## [Unreleased]` に追記。リリース手順は `CONTRIBUTING.md`（[memory/project_release_strategy.md](memory/project_release_strategy.md)）
 
-## エージェント運用
+## エージェント運用（Antigravity / Gemini）
 
-- **既定はシングルエージェント**。ユーザーの指定がない限り skill `solo-dev-cycle` で 計画 → テスト → 実装 → リファクタ → ドキュメント を自分で回す
-- 「エージェントチームで」「並列で」と明示されたときだけ skill `agent-team-startup` に従い、自分が `orchestrator` の役割を担う
-- agent 構成（`.agents/agents/`）: `implementation-planner` →（任意 `spec-test-author`）→ `plan-implementer` → `code-reviewer`（＋学習則に触れるなら `algorithm-reviewer`）⇄ `code-simplifier`。文書改善用に `doc-teacher` / `doc-student`
-- サブエージェントのモデル指定は `invoke_subagent` の `Model` パラメータで行う（`doc-student` は `flash_lite` または `flash`、`plan-implementer` は必要に応じて `flash` または `inherit`、その他の agent は既定の `inherit`）
-- **ユーザーに質問できるのはメインエージェントだけ**。サブエージェントの質問は報告に含めて返し、メインが中継する
-- 中間メモは `memory/agents/<agent-name>/<task-slug>.md`
+- **既定はシングルエージェント**：明示指定がない限り skill `solo-dev-cycle` で 計画 → テスト → 実装 → リファクタ → ドキュメント を自分で回す
+- **複数エージェントの使い分け**：
+  - ユーザーが「エージェントチームで」「並列で」と明示したときだけ skill `agent-team-startup` に従い `orchestrator` 役を担う
+  - 独立ファイル群への同時編集には `invoke_subagent(..., Workspace="share")` を使い、複数モジュールのファンアウト監査や docs 一括改稿には `run_workflow` を活用する
+- **カスタムサブエージェント（`.agents/agents/`）**：`implementation-planner` →（任意 `spec-test-author`）→ `plan-implementer` → `code-reviewer`（＋学習則・局所性に触れるなら `algorithm-reviewer`）⇄ `code-simplifier`、文書改善用に `doc-teacher` / `doc-student`
+- **モデル階層の指定（`invoke_subagent` の `Model`）**：
+  - 計画・レビュー・事実検査：既定の `inherit`（重い設計判断は `pro`）
+  - 仕様確定後の実装・docs 日本語本文ドラフト：`flash` または `inherit`
+  - 理解度テストの生徒役（`doc-student`）：`flash_lite`（または `flash`）
+- **進捗・計画・コンテキスト**：複数ステップの作業は `update_steps` で進捗を可視化し、設計計画・レポートは Artifact または `memory/agents/<agent-name>/<task-slug>.md` に残す。長い会話の整理は標準の `/compact` を使う
+- **ユーザーへの質問**：メインエージェントだけが `ask_question` 等で直接質問する。サブエージェントの確認事項は報告に含めてメインが中継する
 
 ## Hooks（`.agents/hooks.json`）
 
-| hook                            | 役割                                                                                           |
-| ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `pretooluse-guard-command.py`   | `run_command` に対して `pip install` 系と `git commit --no-verify` をブロック                  |
-| `posttooluse-locality-guard.py` | `src/mujou/` へのグローバル勾配計算の混入を検出し、次の `PreInvocation` で警告（ブロックせず） |
+| hook                            | 発火タイミング                                               | 役割                                                                   |
+| ------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `pretooluse-guard-command.py`   | `PreToolUse`（`run_command`）                                | `pip install` 系と `git commit --no-verify` をブロック                 |
+| `posttooluse-locality-guard.py` | `PostToolUse`（`edit_file` / `write_file`）→ `PreInvocation` | `src/mujou/` へのグローバル勾配計算混入を検出し 1 回警告（非ブロック） |
 
-hook は `python3` だけに依存し、fail-open。テストは `tests/test_agent_hooks.py`。
-
-## コンテキスト管理 (compact)
-
-- `/compact` を実行する前に、要約に残りにくい判断構造（採用/却下した案・現在フェーズ・委譲先）を退避したい場合は skill `compact-prep` を使う（`${TMPDIR:-/tmp}/agent-compact-state/<branch>.md` へ保存）
-- 圧縮後に作業を再開するときは、退避した state file・計画・`AGENTS.md` の決定事項を読み戻し、圧縮サマリーの next step は仮説として扱う
+純 Python（標準ライブラリのみ）・fail-open。テストは `tests/test_agent_hooks.py`。
 
 ## メモリ参照
 
-プロジェクト固有の規約・知見・ユーザーの好み・未決定事項は repo ルートの [memory/](memory/) に保存する（git 管理対象）。
-
-セッション開始時、または規約が関係しそうなタスクに着手する前に [memory/MEMORY.md](memory/MEMORY.md) を確認する。新しい規約・フィードバック・決定が判明したら 1 メモリ 1 ファイルで足し、`MEMORY.md` から 1 行リンクを張る。
+プロジェクト固有の規約・知見・好み・未決定事項は [memory/](memory/)（git 管理）に保存する。セッション開始時、または規約に関係する作業の前に [memory/MEMORY.md](memory/MEMORY.md) を確認し、新しい決定やフィードバックは 1 メモリ 1 ファイルで追加して `MEMORY.md` から 1 行リンクを張る。
 
 ## 索引（skill）
 
@@ -149,5 +112,4 @@ hook は `python3` だけに依存し、fail-open。テストは `tests/test_age
 - 開発フロー: `solo-dev-cycle`（既定）/ `agent-team-startup`（明示時）/ `maximize-parallels`
 - 規約: `testing-strategy` / `refactor-conventions`
 - Git: `github-pr` / `merge-main` / `do-on-worktree`
-- 文書改善: `doc-teacher-student` / 日本語の推敲: `yomiyasu`
-- context 管理: `compact-prep` / 言語切替: `japanese`
+- 文書改善: `doc-teacher-student` / 日本語の推敲: `yomiyasu` / 言語切替: `japanese`

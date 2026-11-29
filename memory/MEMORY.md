@@ -34,7 +34,7 @@
 - [GPU の扱い](project_gpu_policy.md) — CUDA のノードが自分の device で送ったテンソルは、CUDA のノードが読むポートならコアが device に置いたまま持つ。ホストの write は持ち主のノードの device のテンソルだけ（2026-10-24 にユーザーが「コアは GPU をサポートしない」を覆した）。書き手が send で自分の stream を待つ（S2）、読み手は record_stream。ノードのデバイスは CPU と CUDA だけ
 - [PyTorch の採用と mujou.Node](project_torch_module.md) — PyTorch を必須の依存として全面採用、torch に依存させないのは _native と mujou.time だけ。mujou.Node は純 Python で Driver が CUDA と同期を受け持つ（R3）。乱数生成器は super().__init__ で作り状態に入る
 - [free-threaded Python](project_python_free_threaded.md) — 開発は 3.14t。GIL ありの 3.14 もサポートし CI で両方を検証
-- [Windows の CI](project_windows_ci.md) — Test は Ubuntu・macOS・Windows。encoding を明示、SIGINT は raise_signal、.claude/ は Windows 対象外（2026-10-23）
+- [Windows の CI](project_windows_ci.md) — Test は Ubuntu・macOS・Windows。encoding を明示、SIGINT は raise_signal。`.agents/hooks/` は純 Python で全 OS テスト対象（2026-10-23、2026-11-29 更新）
 - [ドキュメントのサイト](project_docs_site.md) — specs/ は開発者向けの設計仕様、docs/ はユーザー向けの mkdocs（英語と日本語、tutorial / topics / api）。サンプルは examples/（snippet で取り込み、テストでは実行しない）。GitHub Pages に mike で版ごと
 - [手動の実行はシミュレーション用](project_manual_run_simulation.md) — `mujou.run_manually` と `ManualRun` を直下に公開、`mujou.testing` は廃止。`step(dt)` は並列の Jacobi、`step(dt, *nodes)` は逐次。ステップ境界のバリアは ManualRun だけの例外（2026-11-16）
 - [実行の API とモジュール構成](project_runtime_api_revision.md) — モジュールは公開、private は Rust の mujou._native だけ。build と Graph は持たず、mujou.run がハンドル Run を返す。state_dict は実行中と正常終了の後
@@ -58,7 +58,7 @@
 - [文書の言語](feedback_doc_language.md) — 仕様書（specs/）・計画書・AGENTS.md・skill・memory は日本語、docs/ の本文は英語と日本語、docstring とコメントは英語。コミットと PR タイトルは英語の規約形式
 - [日本語の文体](feedback_japanese_style.md) — 翻訳調にしない。読点を減らす、主語と補足を削る、短い項目は体言止め。基準はユーザーが直した docs/ja/index.md
 - [解説ページは教材サイト級に](feedback_docs_teaching_quality.md) — 仕組みの解説は図・表・コードで見せる。要点の箱は置かず、図表で示したことを本文に書かない（2026-10-21、2026-11-23 改訂）
-- [docs は図表で、本文は haiku](feedback_docs_structure_and_haiku_prose.md) — Opus が構造・図表を設計し PROSE プレースホルダーを置く、haiku（medium）が日本語本文、Opus が事実と表現を検査（2026-11-23）
+- [docs は図表で、本文は flash 分担](feedback_docs_structure_and_prose.md) — 上位モデル（inherit / pro）が構造・図表と PROSE プレースホルダーを設計、`flash` が日本語本文、上位モデルが事実と文体を検査（2026-11-23、2026-11-29 改訂）
 - [docs は 1 事実 1 か所](feedback_docs_one_fact_one_place.md) — 事実の持ち主は 1 ページ・1 節、ほかはリンク。API の事実は docstring に置き autorefs でリンク。ページごとに本文行の上限（2026-11-23）
 - [質問は最後にまとめる](feedback_questions_at_end.md) — 確認事項は推奨案で進め、質問は報告の最後に一覧で出す（2026-10-19）
 - [example は手引き](feedback_examples_are_guides.md) — examples/ は利用者への手引きで動作確認用ではない。テストで実行せず、just type が静的に検査する（2026-10-20）

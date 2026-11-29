@@ -16,7 +16,6 @@ diff と計画書を突き合わせ、マージ可否を判定する。読み取
 2. **正しさ** — バグ、境界条件、テンソル shape / dtype / device の不一致、in-place 更新による状態破壊、共有状態の競合
 3. **テスト品質** — skill `testing-strategy` 準拠。乱数 seed 固定、内部関数のモック、private の直接テスト、限界価値テストの混入
 4. **規約** — カプセル化（`_` prefix）、skill `refactor-conventions`
-5. **成果物汚染** — ファイル末尾の `</content>` 等の混入（サブエージェント書き込みの既知事故）を grep で確認
 
 更新手法の式（既定は PC-ALM）との一致や、ノード間の局所性・非同期性の不変条件の監査は `algorithm-reviewer` が深く見る。こちらで気づいた場合も指摘してよい。
 
