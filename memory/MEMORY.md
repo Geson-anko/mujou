@@ -55,7 +55,7 @@
 ## feedback
 
 - [PC の速度の予算とリセット](feedback_pc_speed_budget.md) — time scale 1 以上（2 まで余裕）、BP の 10 倍まで、小さいバッチでも比べる。バッチごとの r・λ のリセットはフラグで（2026-10-28）
-- [文書の言語](feedback_doc_language.md) — 仕様書（specs/）・計画書・CLAUDE.md・skill・memory は日本語、docs/ の本文は英語と日本語、docstring とコメントは英語。コミットと PR タイトルは英語の規約形式
+- [文書の言語](feedback_doc_language.md) — 仕様書（specs/）・計画書・AGENTS.md・skill・memory は日本語、docs/ の本文は英語と日本語、docstring とコメントは英語。コミットと PR タイトルは英語の規約形式
 - [日本語の文体](feedback_japanese_style.md) — 翻訳調にしない。読点を減らす、主語と補足を削る、短い項目は体言止め。基準はユーザーが直した docs/ja/index.md
 - [解説ページは教材サイト級に](feedback_docs_teaching_quality.md) — 仕組みの解説は図・表・コードで見せる。要点の箱は置かず、図表で示したことを本文に書かない（2026-10-21、2026-11-23 改訂）
 - [docs は図表で、本文は haiku](feedback_docs_structure_and_haiku_prose.md) — Opus が構造・図表を設計し PROSE プレースホルダーを置く、haiku（medium）が日本語本文、Opus が事実と表現を検査（2026-11-23）

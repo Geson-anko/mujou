@@ -188,7 +188,7 @@ These were done before the first release; redo them if the repository or the wor
 - In the environment `github-pages`, add the tag rule `v*` under Deployment branches and tags (it allows `main` only at first), so that the Docs workflow can deploy a version from a tag.
 - Protect the branches `release/*`: require pull requests and forbid force pushes and deletion.
 
-`CLAUDE.md`, `.claude/` and `memory/` configure the AI coding agents used in this repository; human contributors can ignore them.
+`AGENTS.md`, `.agents/` and `memory/` configure the AI coding agents used in this repository; human contributors can ignore them.
 
 ## License
 
