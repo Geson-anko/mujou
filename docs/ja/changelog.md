@@ -1,5 +1,5 @@
 # 📝 変更履歴
 
-リリースごとの変更。1.0.0 までは、マイナーリリース（0.x.0）で API が壊れることがあり、パッチリリース（0.x.y）はバグの修正だけ。履歴は英語で書き、同じものを [GitHub Releases](https://github.com/Geson-anko/mujou/releases) にも載せている。
+各リリースの変更内容。1.0.0 まではマイナーリリース（0.x.0）に API の破壊的変更が含まれることがあり、パッチリリース（0.x.y）はバグ修正のみとする。変更履歴は英語で記載しており、同じ内容を [GitHub Releases](https://github.com/Geson-anko/mujou/releases) にも掲載している。
 
 --8<-- "CHANGELOG.md:releases"
