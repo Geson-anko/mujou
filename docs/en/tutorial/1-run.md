@@ -53,21 +53,7 @@ One step of work goes in [`on_update(dt)`][mujou.Node.on_update], which mujou ca
 
 ## The run {#run}
 
-```mermaid
-sequenceDiagram
-    participant H as Host
-    participant S as scale
-    participant F as shift
-    H->>H: mujou.run(net) starts every node
-    H->>S: run.write writes x
-    F-->>H: values from older inputs (zeros at first)
-    S->>F: 2x
-    F-->>H: 2x + 1
-    Note over H: wait_for returns the value that meets the condition, with its time
-    H->>H: leaving the with block ends the run
-```
-
-In the [`with mujou.run(net) as run:`][mujou.run] block, the output right after a write is computed from older inputs, so wait for an output that meets the condition with [`wait_for`][mujou.Run.wait_for], not [`read`][mujou.Run.read].
+[`with mujou.run(net) as run:`][mujou.run] starts every node, and leaving the block ends the run. Right after [`run.write`][mujou.Run.write], the output can still be computed from older inputs (zeros at first), so wait for an output that meets the condition, along with its time, with [`wait_for`][mujou.Run.wait_for], not [`read`][mujou.Run.read].
 
 ## Next
 

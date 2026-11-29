@@ -46,26 +46,7 @@ flowchart LR
 | `learn_interval`      | バッチ提示中の学習タイミング                  | `0.75 * SHOWN`（書き込みから 24 ms 後）                        | [時定数を決める](../topics/pc.md#choose-time-constants) |
 | 提示時間（`seconds`） | 1 バッチあたりの提示時間                      | `SHOWN = 0.032`                                                | [時定数を決める](../topics/pc.md#choose-time-constants) |
 
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 175" role="img" aria-label="1 バッチを提示する 32 ミリ秒のタイムライン。0 ミリ秒で書き込み、各ノードは 2 ミリ秒ごとに更新する。最初の予測は学習前に届き、24 ミリ秒経過後の最初の更新で学習し、32 ミリ秒で pc.show が返る">
-<line class="mujou-axis" x1="70" y1="140" x2="615" y2="140"/>
-<g class="mujou-tick-a"><line x1="80" y1="40" x2="80" y2="140"/><line x1="464" y1="40" x2="464" y2="140"/><line x1="592" y1="22" x2="592" y2="140"/></g>
-<text class="mujou-label" x="86" y="34">書き込み</text>
-<text class="mujou-label" x="464" y="34" text-anchor="middle">学習</text>
-<text class="mujou-label" x="592" y="16" text-anchor="end">pc.show が返る</text>
-<text class="mujou-note" x="96" y="66">最初の予測が届く（学習前）</text>
-<text class="mujou-note" x="10" y="99">各ノード</text>
-<line class="mujou-lane" x1="80" y1="95" x2="600" y2="95"/>
-<g class="mujou-tick-b"><line x1="112" y1="85" x2="112" y2="105"/><line x1="144" y1="85" x2="144" y2="105"/><line x1="176" y1="85" x2="176" y2="105"/><line x1="208" y1="85" x2="208" y2="105"/><line x1="240" y1="85" x2="240" y2="105"/><line x1="272" y1="85" x2="272" y2="105"/><line x1="304" y1="85" x2="304" y2="105"/><line x1="336" y1="85" x2="336" y2="105"/><line x1="368" y1="85" x2="368" y2="105"/><line x1="400" y1="85" x2="400" y2="105"/><line x1="432" y1="85" x2="432" y2="105"/><line x1="496" y1="85" x2="496" y2="105"/><line x1="528" y1="85" x2="528" y2="105"/><line x1="560" y1="85" x2="560" y2="105"/></g>
-<path class="mujou-brace" d="M 112 110 Q 112 116 118 116 L 138 116 Q 144 116 144 110"/>
-<text class="mujou-note" x="150" y="126">tau.period = 2 ms</text>
-<text class="mujou-note" x="80" y="156" text-anchor="middle">0</text>
-<text class="mujou-note" x="464" y="156" text-anchor="middle">24 ms</text>
-<text class="mujou-note" x="592" y="156" text-anchor="middle">32 ms</text>
-<text class="mujou-label" x="615" y="172" text-anchor="end">実行タイマー →</text>
-</svg>
-<figcaption>この例における 1 バッチの提示時間 32 ms（<code>SHOWN</code>）。書き込みから <code>learn_interval</code> = 24 ms 経過後の最初の更新で各ノードが 1 回だけ学習</figcaption>
-</figure>
+この例では 1 バッチを 32 ms（`SHOWN`）提示するあいだに、各ノードが `tau.period` = 2 ms 周期で更新する。書き込みから `learn_interval` = 24 ms 経過後の最初の更新で各ノードが 1 回だけ学習し、32 ms で `pc.show` が返る（タイムラインは [時定数を決める](../topics/pc.md#choose-time-constants) を参照）。
 
 重みはモジュール作成時（この例では実行前にホスト側で `torch.manual_seed(0)` を設定）に決まり、`mujou.pc` のノードが再初期化することはない。
 

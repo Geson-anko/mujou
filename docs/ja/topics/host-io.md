@@ -88,17 +88,7 @@ for x in stream:
 
 ### subscribe {#subscribe}
 
-```mermaid
-sequenceDiagram
-    participant N as ノード
-    participant H as ホスト（subscribe）
-    Note over H: 呼び出し時点の最新値 v0 を即座に受け取る
-    N-->>H: send(v1)
-    Note over H: v1 を受け取り処理する
-    N-->>H: send(v2)
-    N-->>H: send(v3)
-    Note over H: 処理完了時点の最新値 v3 を受け取る（v2 はスキップ）
-```
+`subscribe` は呼び出し時点の最新値を即座に返し、以降は新しい値が届くたびに返す。処理中に複数回更新された場合は中間の値を飛ばし、処理完了時点の最新値を受け取る。
 
 ```python
 --8<-- "examples/subscribe.py:subscribe"

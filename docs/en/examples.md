@@ -2,27 +2,9 @@
 
 Every example lives in `examples/` of the repository, and the pages include it as it is, so the code shown is the code you can run.
 
-```mermaid
-flowchart LR
-    subgraph T["Tutorial (1 → 6)"]
-        direction LR
-        q["quickstart.py"] --> l["leaky.py"] --> t["test_leaky.py"] --> o["online_learning.py"] --> p["pc_regression.py"] --> s["save_and_restore.py"]
-    end
-    subgraph U["Topic: Update Rules"]
-        f["feedback_alignment.py"]
-    end
-    subgraph P["Topic: PC-ALM"]
-        m["pc_merge.py"]
-    end
-    subgraph B["Topic: PC-ALM Benchmarks"]
-        b["mnist/<br>cifar10/"]
-    end
-    o --> f
-    p --> m
-    p --> b
-```
-
 ## By what you want to do {#by-goal}
+
+Examples are ordered along the tutorial (1–6), with related topic examples placed nearby.
 
 | What you want to do                                             | Program                 | Main API                                                                                                               | Explained in                                          |
 | --------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |

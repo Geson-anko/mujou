@@ -77,27 +77,13 @@
 
 ### ステップをまたぐ dt {#dt-across-steps}
 
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 170" role="img" aria-label="3 回のステップ。net.a は毎回更新され dt は h。net.b は 3 回目のみ更新され、dt は実行開始からの 3h">
-<line class="mujou-axis" x1="110" y1="150" x2="620" y2="150"/>
-<text class="mujou-note" x="130" y="166" text-anchor="middle">開始</text>
-<text class="mujou-note" x="270" y="166" text-anchor="middle">h</text>
-<text class="mujou-note" x="410" y="166" text-anchor="middle">2h</text>
-<text class="mujou-note" x="550" y="166" text-anchor="middle">3h</text>
-<text class="mujou-label" x="10" y="54">net.a</text>
-<line class="mujou-lane" x1="110" y1="50" x2="620" y2="50"/>
-<g class="mujou-tick-a"><line x1="270" y1="38" x2="270" y2="62"/><line x1="410" y1="38" x2="410" y2="62"/><line x1="550" y1="38" x2="550" y2="62"/></g>
-<text class="mujou-note" x="200" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="340" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="480" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-label" x="10" y="114">net.b</text>
-<line class="mujou-lane" x1="110" y1="110" x2="620" y2="110"/>
-<g class="mujou-tick-b"><line x1="550" y1="98" x2="550" y2="122"/></g>
-<path class="mujou-brace" d="M 132 98 Q 132 90 140 90 L 540 90 Q 548 90 548 98"/>
-<text class="mujou-note" x="340" y="84" text-anchor="middle">dt = 3h（スキップされた 2 ステップ分も合算）</text>
-</svg>
-<figcaption>1・2 回目は <code>step(h, net.a)</code>、3 回目は <code>step(h)</code>。縦線が更新タイミング</figcaption>
-</figure>
+各ノードに渡る `dt` は、そのノードが前回更新されてから（未更新なら実行開始から）の経過時間であり、更新がスキップされたステップの時間も合算される。
+
+| ステップ | 呼び出し         | 仮想時刻 | `net.a` の `dt` | `net.b` の `dt`                         |
+| -------- | ---------------- | -------- | --------------- | --------------------------------------- |
+| 1 回目   | `step(h, net.a)` | `h`      | `h`             | —（スキップ）                           |
+| 2 回目   | `step(h, net.a)` | `2h`     | `h`             | —（スキップ）                           |
+| 3 回目   | `step(h)`        | `3h`     | `h`             | `3h`（スキップした 2 ステップ分を合算） |
 
 ## 決定性を保つ {#determinism}
 

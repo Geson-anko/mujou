@@ -2,13 +2,13 @@
 
 ## 1 つのノードの例外で全体が停止する {#stop}
 
-```mermaid
-flowchart TB
-    E["ノードの hook が例外を送出<br/>（on_update・on_start・state_dict などすべて）"] --> L["ログに出力"]
-    L --> X["各ノードが実行中の hook を終えて停止し、on_exception() を実行<br/>他ノードを待たず、例外を送出していないノードも対象"]
-    X -->|"全ノードの on_exception() が戻った後"| S["全ノードで on_stop() を実行<br/>例外を送出したノードも含む"]
-    E --> H["ホストが NetworkError を受け取る<br/>__cause__ は最初の例外"]
-```
+ノードのいずれかの hook（`on_update`・`on_start`・`state_dict` などすべて）が例外を送出すると、実行全体が次の順序で停止する。
+
+1. 例外をログに出力
+2. 各ノードが実行中の hook を終えて停止し、他ノードを待たずに `on_exception()` を実行（例外を送出していないノードも対象）
+3. 全ノードの `on_exception()` が戻った後、全ノードで `on_stop()` を実行（例外を送出したノードも含む）
+
+ホストには最初の例外を `__cause__` とする [`NetworkError`][mujou.NetworkError] が送出される。
 
 ```python
 --8<-- "examples/errors.py"
@@ -63,16 +63,6 @@ flowchart TB
 
 ## インタプリタの終了 {#exit}
 
-```mermaid
-sequenceDiagram
-    participant I as インタプリタ
-    participant T as 他の非 daemon スレッド
-    participant M as mujou
-    participant N as 全ノード
-    I->>T: 終了を待機
-    Note over T: subscribe を反復処理するスレッドは<br/>その実行が完了するまで終了しない
-    I->>M: 実行を終了
-    M->>N: on_stop()
-    N-->>M: 全ノードの on_stop が完了
-    M-->>I: 終了
-```
+インタプリタの終了時、Python はまず他の非 daemon スレッドの終了を待つ。それらが終了した後、mujou が実行を終了させ、全ノードの `on_stop()` が完了してからインタプリタが終了する。
+
+なお、`subscribe` を反復処理する非 daemon スレッドはその実行が完了するまで終了しない。

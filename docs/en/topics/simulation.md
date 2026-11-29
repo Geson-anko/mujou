@@ -77,27 +77,13 @@ Compare three ways to step the chain `u → a → b`. Giving every node is not a
 
 ### dt across steps {#dt-across-steps}
 
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 170" role="img" aria-label="Three steps. net.a updates in each, with dt equal to h. net.b updates only in the third, with dt equal to 3h, the time since the start of the run">
-<line class="mujou-axis" x1="110" y1="150" x2="620" y2="150"/>
-<text class="mujou-note" x="130" y="166" text-anchor="middle">start</text>
-<text class="mujou-note" x="270" y="166" text-anchor="middle">h</text>
-<text class="mujou-note" x="410" y="166" text-anchor="middle">2h</text>
-<text class="mujou-note" x="550" y="166" text-anchor="middle">3h</text>
-<text class="mujou-label" x="10" y="54">net.a</text>
-<line class="mujou-lane" x1="110" y1="50" x2="620" y2="50"/>
-<g class="mujou-tick-a"><line x1="270" y1="38" x2="270" y2="62"/><line x1="410" y1="38" x2="410" y2="62"/><line x1="550" y1="38" x2="550" y2="62"/></g>
-<text class="mujou-note" x="200" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="340" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-note" x="480" y="30" text-anchor="middle">dt = h</text>
-<text class="mujou-label" x="10" y="114">net.b</text>
-<line class="mujou-lane" x1="110" y1="110" x2="620" y2="110"/>
-<g class="mujou-tick-b"><line x1="550" y1="98" x2="550" y2="122"/></g>
-<path class="mujou-brace" d="M 132 98 Q 132 90 140 90 L 540 90 Q 548 90 548 98"/>
-<text class="mujou-note" x="340" y="84" text-anchor="middle">dt = 3h (the time of the two steps it missed adds up)</text>
-</svg>
-<figcaption>Steps 1 and 2 are <code>step(h, net.a)</code>, step 3 is <code>step(h)</code>. Each vertical line is an update</figcaption>
-</figure>
+The `dt` passed to a node is the time since its last update (or since the start of the run), so the time of skipped steps adds up.
+
+| Step | Call             | Virtual time | `net.a` `dt` | `net.b` `dt`                         |
+| ---- | ---------------- | ------------ | ------------ | ------------------------------------ |
+| 1    | `step(h, net.a)` | `h`          | `h`          | — (skipped)                          |
+| 2    | `step(h, net.a)` | `2h`         | `h`          | — (skipped)                          |
+| 3    | `step(h)`        | `3h`         | `h`          | `3h` (includes the two missed steps) |
 
 ## Keeping it deterministic {#determinism}
 

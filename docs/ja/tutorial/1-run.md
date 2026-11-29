@@ -53,21 +53,7 @@ y = tensor([3., 5., 7.]) at t = 0.017 s
 
 ## 実行 {#run}
 
-```mermaid
-sequenceDiagram
-    participant H as ホスト
-    participant S as scale
-    participant F as shift
-    H->>H: mujou.run(net) で全ノードを起動
-    H->>S: run.write で x を書き込む
-    F-->>H: 前の入力（初期値はゼロ）から計算した値
-    S->>F: 2x
-    F-->>H: 2x + 1
-    Note over H: wait_for が条件を満たす値と時刻を返す
-    H->>H: with ブロックを抜けて実行を終了
-```
-
-[`with mujou.run(net) as run:`][mujou.run] ブロック内では、書き込んだ直後の出力は前の入力から計算された値のため、[`read`][mujou.Run.read] ではなく [`wait_for`][mujou.Run.wait_for] で条件を満たす出力を待つ。
+[`with mujou.run(net) as run:`][mujou.run] で全ノードを起動し、ブロックを抜けると実行を終了する。ブロック内で [`run.write`][mujou.Run.write] した直後は、前の入力（初期値はゼロ）から計算された値が返りうるため、[`read`][mujou.Run.read] ではなく [`wait_for`][mujou.Run.wait_for] で条件を満たす出力と時刻を待つ。
 
 ## 次へ
 

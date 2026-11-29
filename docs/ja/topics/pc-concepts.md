@@ -79,18 +79,6 @@ $\mu + r$ ではなく `mu` を送る設計は predictive coding の固定予測
 
 ## 接続とメッセージ {#messages}
 
-```mermaid
-flowchart LR
-    H1["ホスト"] -->|"Sample"| I["Input"]
-    I -->|"Activity"| L0["Layer"]
-    L0 -->|"Activity"| L1["Layer"]
-    L1 -->|"Activity"| O["Output"]
-    O -->|"Prediction"| H2["ホスト"]
-    O -.->|"g_in（逆方向）"| L1
-    L1 -.->|"g_in（逆方向）"| L0
-    L0 -.->|"g_in（Input は読まない）"| I
-```
-
 | メッセージ                                     | フィールド                        | 流れ                         |
 | ---------------------------------------------- | --------------------------------- | ---------------------------- |
 | [`pc.msg.Sample`][mujou.pc.msg.Sample]         | `x`、`y`、`mask`、`reset`         | ホスト → `Input.prev`        |
@@ -204,14 +192,7 @@ $$W \leftarrow W - \frac{\text{elapsed}}{\tau}\,\nabla \qquad\Longrightarrow\qqu
 
 ## optimizer {#optimizer}
 
-```mermaid
-flowchart LR
-    S["pc.optim.AdamW(...)<br/>設定のみ（状態なし）"] -->|"bind(params)"| B0["Layer 0: バインド済み optimizer<br/>m, v, c_m, c_v"]
-    S -->|"bind(params)"| B1["Layer 1: バインド済み optimizer<br/>m, v, c_m, c_v"]
-    S -->|"bind(params)"| B2["Output: バインド済み optimizer<br/>m, v, c_m, c_v"]
-```
-
-optimizer は重みを連続時間の流れとして更新し、1 ステップあたり `elapsed` 秒分だけ進めるため、学習頻度を変えても単位時間あたりの重み変化速度は変わらない。
+`pc.optim.AdamW(...)` などの設定オブジェクト自体は状態を持たず、各層が `bind(params)` で生成したバインド済み optimizer が層ごとの状態（`AdamW` では `m`・`v`・`c_m`・`c_v`）を保持する。optimizer は重みを連続時間の流れとして更新し、1 ステップあたり `elapsed` 秒分だけ進めるため、学習頻度を変えても単位時間あたりの重み変化速度は変わらない。
 
 <figure class="mujou-diagram">
 <svg viewBox="0 0 640 220" role="img" aria-label="質量 c_m の時間変化。τ_m = 0.1 秒で c_m = 1 − e^(−t/τ_m)。0.05 秒を 2 回進めても 0.1 秒を 1 回進めても 0.1 秒の時点で 0.632 になる。β を 0.05 秒に固定してステップ数で計算すると、0.1 秒の 1 ステップでは 0.393 になる">

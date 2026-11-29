@@ -4,14 +4,12 @@
 
 ## タイマー {#timers}
 
-```mermaid
-flowchart TD
-    Q{"どう実行する？"}
-    Q -- "mujou.run(net)" --> G["global_timer<br/>他の実行と共有"]
-    Q -- "mujou.run(net, timer=Timer())" --> O["渡した Timer<br/>その実行専用"]
-    Q -- "mujou.run(net, state=tree)" --> R["新しい Timer<br/>ツリーの時刻から開始"]
-    Q -- "mujou.run_manually(net)" --> V["VirtualTimer<br/>進めたときだけ進む"]
-```
+| 実行方法                        | 使われるタイマー                       |
+| ------------------------------- | -------------------------------------- |
+| `mujou.run(net)`                | `global_timer`（他の実行と共有）       |
+| `mujou.run(net, timer=Timer())` | 渡した `Timer`（その実行専用）         |
+| `mujou.run(net, state=tree)`    | 新しい `Timer`（ツリーの時刻から開始） |
+| `mujou.run_manually(net)`       | `VirtualTimer`（進めたときだけ進む）   |
 
 タイマーの型（Timer・VirtualTimer・ReadOnlyTimer・Timestamp・global_timer）は [`mujou.time`][mujou.time] に含まれる。
 
@@ -133,14 +131,7 @@ if t_out is not None and t_out >= t_in:  # y は x の書き込み後に送信�
 
 ## 再開した実行のタイマー {#restored-timer}
 
-```mermaid
-flowchart LR
-    G["global_timer 上の a と b<br/>時刻 T で状態を取得"] --> TA["tree_a（時刻 T）"]
-    G --> TB2["tree_b（時刻 T）"]
-    TA -->|"mujou.run(a2, state=tree_a)"| RA["新しい Timer<br/>時刻 T から進行"]
-    TB2 -->|"mujou.run(b2, state=tree_b)"| RB["別の新しい Timer<br/>時刻 T から進行"]
-    RA -.-|"徐々にずれ、一方を停止しても他方は止まらない"| RB
-```
+同じ時刻 T で取得した状態から 2 つの実行をそれぞれ再開しても、呼び出しごとに別々の `Timer` が作られて時刻 T から進む。両者の時間軸は徐々にずれ、一方を停止しても他方は止まらない。
 
 ```python
 --8<-- "examples/timers.py:restore"

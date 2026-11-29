@@ -2,13 +2,13 @@
 
 ## One node's exception stops everything {#stop}
 
-```mermaid
-flowchart TB
-    E["A hook of a node raises<br/>(on_update, on_start, state_dict or any other)"] --> L["Logged"]
-    L --> X["Each node finishes its running hook, stops, and calls on_exception()<br/>without waiting for the others; the nodes that did not raise too"]
-    X -->|"once every on_exception() has returned"| S["on_stop() on every node<br/>the one that raised included"]
-    E --> H["The host gets NetworkError<br/>__cause__ is the first exception"]
-```
+When any hook of a node raises (`on_update`, `on_start`, `state_dict`, or any other), the whole run stops in the following order:
+
+1. The exception is logged.
+2. Each node finishes its running hook, stops, and calls `on_exception()` without waiting for the others (including nodes that did not raise).
+3. Once every `on_exception()` has returned, `on_stop()` runs on every node (including the one that raised).
+
+The host receives a [`NetworkError`][mujou.NetworkError] whose `__cause__` is the first exception.
 
 ```python
 --8<-- "examples/errors.py"
@@ -63,16 +63,6 @@ Which seconds the `timeout` of a waiting call counts is in the table of [units o
 
 ## Interpreter exit {#exit}
 
-```mermaid
-sequenceDiagram
-    participant I as Interpreter
-    participant T as Other non-daemon threads
-    participant M as Mujou
-    participant N as Every node
-    I->>T: waits for them to end
-    Note over T: a thread iterating over subscribe<br/>does not end until its run ends
-    I->>M: shut the run down
-    M->>N: on_stop()
-    N-->>M: every on_stop returns
-    M-->>I: done
-```
+When the interpreter exits, it first waits for other non-daemon threads to end. After they end, Mujou shuts the run down and waits for `on_stop()` to return on every node before the interpreter exits.
+
+Note that a non-daemon thread iterating over `subscribe` does not end until its run ends.

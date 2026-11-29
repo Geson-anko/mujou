@@ -68,18 +68,6 @@ stateDiagram-v2
 
 1 つのノードに含める計算の粒度（単一層、複数層、モデル全体）は設定ではなくノードのクラスで決まる。BP で一緒に学習させたい層は 1 つのクラスにまとめる。
 
-```mermaid
-flowchart LR
-    subgraph N1["ノード 1（BP で一緒に学習する 2 層。内部は同期）"]
-        direction LR
-        L1["Linear"] --> R["ReLU"] --> L2["Linear"]
-    end
-    subgraph N2["ノード 2"]
-        L3["Linear"]
-    end
-    N1 -. "メッセージ（非同期）" .-> N2
-```
-
 ??? question "ノードにループを書かないのはなぜ？"
 
     mujou は少数のワーカースレッドで多数のノードを実行する。ノードが 1 回分の更新だけを担うことで、いつどのスレッドで呼ぶかを mujou が制御できる。状態取得のために全ノードを一時停止したり、テストで 1 ステップずつ進めたりできるのもこの構造による。
@@ -116,20 +104,10 @@ sequenceDiagram
 
 [`Network`][mujou.Network] はノードを属性に代入して Port を `connect` でつなぐコンテナで、自身では何も実行しない。子の Port を自身の属性（慣例で `prev`・`next`）に代入して公開すると、外部からノードと同様に接続できる（実装例は [ネットワーク](tutorial/1-run.md#network)）。
 
-```mermaid
-flowchart TB
-    subgraph net["mujou.run(Classifier())"]
-        R["Classifier（ルート）"] -->|body| B["Stack"]
-        R -->|head| H["Head<br/>パス head"]
-        B -->|l1| L1["Hidden<br/>パス body.l1"]
-        B -->|l2| L2["Hidden<br/>パス body.l2"]
-    end
-    subgraph one["mujou.run(Head())"]
-        N["Head（ルートノード）<br/>パス #quot;#quot;"]
-    end
-```
+各ノードにはルートからの属性名を `.` でつないだパスが付き、状態ツリーのキーになる（属性名を変更した場合は [再開するときの注意](tutorial/6-save-and-resume.md#restore)）。
 
-パスは状態ツリーのキーになる（属性名を変更した場合は [再開するときの注意](tutorial/6-save-and-resume.md#restore)）。
+- `mujou.run(Classifier())`: 直下の属性 `head` は `"head"`、入れ子の `body` にある `l1` は `"body.l1"`
+- `mujou.run(Head())`: 単体ノードをルートとして実行した場合のパスは `""`
 
 複数のネットワークを 1 つの実行に並べるには [`Group`][mujou.Group] を使う（[Group](topics/groups.md)）。
 

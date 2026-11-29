@@ -4,16 +4,6 @@
 
 ## ノード {#nodes}
 
-```mermaid
-flowchart LR
-    H1["ホスト"] -->|"Sample"| I["input<br/>pc.Input"]
-    subgraph C["pc.Chain(m0, m1, m2)"]
-        direction LR
-        I --> L0["layer0<br/>pc.Layer(m0)"] --> L1["layer1<br/>pc.Layer(m1)"] --> O["output<br/>pc.Output(m2)"]
-    end
-    O -->|"Prediction"| H2["ホスト"]
-```
-
 [`pc.Chain`][mujou.pc.Chain] の子ノード名 `input`・`layer0`・…・`output` は `run.state_dict()` のパスにもそのまま使われる。
 
 ### ノードを 1 つずつ組む {#build-by-hand}
@@ -38,28 +28,13 @@ flowchart LR
 | 各フレームが連続するストリーム     | `False`（エピソードの先頭フレームのみ `True`） |
 | テスト用バッチ                     | 学習時と同様 `True`                            |
 
-```mermaid
-flowchart TD
-    W["ノードが書き込みを初めて参照した更新"] --> Q{"サンプルの reset"}
-    Q -->|"True"| Z["r と lam を 0 に初期化（1 回のみ）<br/>credit は 0 から再蓄積"]
-    Q -->|"False"| K["r と lam を維持<br/>credit を前フレームから引き継ぎ"]
-    SKIP["ノードが参照しなかった書き込み<br/>（更新前にホストが次の値を書き込んだ場合）"] --> N["リセットなし"]
-```
+| ケース                                                                   | 動作                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| ノードが書き込みを初めて参照した更新（`reset=True`）                     | `r` と `lam` を 0 に初期化（1 回のみ）。credit は 0 から再蓄積 |
+| ノードが書き込みを初めて参照した更新（`reset=False`）                    | `r` と `lam` を維持。credit を前フレームから引き継ぎ           |
+| ノードが参照しなかった書き込み（更新前にホストが次の値を書き込んだ場合） | リセットなし                                                   |
 
 ## 時定数の決め方 {#choose-time-constants}
-
-```mermaid
-flowchart LR
-    H["tau.h"] --> R["tau.r = tau.h"]
-    H --> LAM["tau.lam = tau.h / 2"]
-    R --> P["周期 = tau.period"]
-    H --> P
-    P --> MAX["max_dt = tau.max_dt"]
-    LAM --> MAX
-    P --> S["提示時間 = S 周期"]
-    S --> LI["learn_interval"]
-    S --> OPT["optimizer の tau"]
-```
 
 | 設定値（意味は [TimeConstants](pc-concepts.md#time-constants)） | 決め方                                                                                                        | MNIST                    |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------ |

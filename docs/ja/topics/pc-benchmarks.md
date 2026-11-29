@@ -4,10 +4,7 @@
 
 ## MNIST {#mnist}
 
-```mermaid
-flowchart LR
-    I["input<br/>784"] --> L0["layer0<br/>784 → 256、ReLU"] --> L1["layer1<br/>256 → 256、ReLU"] --> O["output<br/>256 → 10<br/>交差エントロピー"]
-```
+構成: `input`（784）→ `layer0`（256、ReLU）→ `layer1`（256、ReLU）→ `output`（10、交差エントロピー）
 
 | 結果（seed 0）            | PC-ALM                                    | BP     |
 | ------------------------- | ----------------------------------------- | ------ |
@@ -48,14 +45,7 @@ uv run python examples/mnist/main.py --epochs 1 --watch
 
 ## CIFAR-10 {#cifar-10}
 
-```mermaid
-flowchart LR
-    I["input"] --> L0
-    subgraph R["ResNet-20（CUDA 上）"]
-        direction LR
-        L0["layer0<br/>stem と第 1 ステージ"] --> L1["layer1<br/>第 2 ステージ"] --> L2["layer2<br/>第 3 ステージ"] --> O["output<br/>head"]
-    end
-```
+構成（ResNet-20、5 ノード）: `input` → `layer0`（stem と第 1 ステージ）→ `layer1`（第 2 ステージ）→ `layer2`（第 3 ステージ）→ `output`（head）。`layer0` 〜 `output` を CUDA 上に配置する。
 
 | 結果（seed 0）            | PC-ALM | BP      |
 | ------------------------- | ------ | ------- |

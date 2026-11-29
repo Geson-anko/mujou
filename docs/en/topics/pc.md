@@ -4,16 +4,6 @@
 
 ## The nodes {#nodes}
 
-```mermaid
-flowchart LR
-    H1["Host"] -->|"Sample"| I["input<br/>pc.Input"]
-    subgraph C["pc.Chain(m0, m1, m2)"]
-        direction LR
-        I --> L0["layer0<br/>pc.Layer(m0)"] --> L1["layer1<br/>pc.Layer(m1)"] --> O["output<br/>pc.Output(m2)"]
-    end
-    O -->|"Prediction"| H2["Host"]
-```
-
 The child names `input`, `layer0`, …, `output` of a [`pc.Chain`][mujou.pc.Chain] are also the paths in `run.state_dict()`.
 
 ### Building the nodes one by one {#build-by-hand}
@@ -38,28 +28,13 @@ The child names `input`, `layer0`, …, `output` of a [`pc.Chain`][mujou.pc.Chai
 | A stream, each frame continuing the one before | False, and True at the first frame of an episode |
 | The test batches                               | True, as for training                            |
 
-```mermaid
-flowchart TD
-    W["the update in which a node first sees the write"] --> Q{"reset of the sample"}
-    Q -->|"True"| Z["r and lam set to 0 (once)<br/>the credit builds up again from 0"]
-    Q -->|"False"| K["r and lam kept<br/>the credit carries on from frame to frame"]
-    SKIP["a write the node never saw<br/>(the host wrote again before it updated)"] --> N["not reset"]
-```
+| Case                                                                | Behavior                                                         |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| First update in which a node sees a write (`reset=True`)            | `r` and `lam` set to 0 (once); the credit builds up again from 0 |
+| First update in which a node sees a write (`reset=False`)           | `r` and `lam` kept; the credit carries on from frame to frame    |
+| A write the node never saw (the host wrote again before it updated) | Not reset                                                        |
 
 ## Choosing the time constants {#choose-time-constants}
-
-```mermaid
-flowchart LR
-    H["tau.h"] --> R["tau.r = tau.h"]
-    H --> LAM["tau.lam = tau.h / 2"]
-    R --> P["period = tau.period"]
-    H --> P
-    P --> MAX["max_dt = tau.max_dt"]
-    LAM --> MAX
-    P --> S["showing time = S periods"]
-    S --> LI["learn_interval"]
-    S --> OPT["tau of the optimizer"]
-```
 
 | Value (meaning in [TimeConstants](pc-concepts.md#time-constants)) | How to choose it                                                                                                                                           | MNIST                    |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |

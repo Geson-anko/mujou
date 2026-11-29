@@ -48,29 +48,12 @@ uv run python examples/feedback_alignment.py
 
 ## 目標の中継 {#relay-targets}
 
-=== "避ける: 目標を別の Port で"
+ノードは非同期に動くため、活動 `h` と目標 `y` を別々の Port で送ると到着タイミングがズレる。活動に `y` と `time` を載せて 1 つのメッセージで中継すれば、予測・目標・誤差の対応が崩れない。
 
-    ```mermaid
-    sequenceDiagram
-        participant H as hidden
-        participant O as output
-        H->>O: 活動 h（サンプル 2）
-        Note over O: 目標用 Port はまだサンプル 1 の y
-        O->>O: サンプル 2 の予測をサンプル 1 の y と比較
-        H->>O: 目標 y（サンプル 2）
-    ```
-
-=== "こう書く: 1 つのメッセージで"
-
-    ```mermaid
-    sequenceDiagram
-        participant H as hidden
-        participant O as output
-        H->>O: h, y, time（サンプル 2）
-        O->>O: 予測を同じサンプルの目標と比較
-        O->>H: e, time
-        H->>H: 保持する入力と同じ time の誤差のみで学習
-    ```
+| 方式                                         | 挙動                                                                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 避ける: 目標を別の Port で送る               | `output` がサンプル 2 の `h` を読んだ時点で目標用 Port にサンプル 1 の `y` が残り、別サンプル同士を比較してしまう      |
+| 推奨: `h`・`y`・`time` を 1 メッセージで送る | `output` は同じサンプルの `y` と比較して `(e, time)` を返し、`hidden` は保持する入力と同じ `time` の誤差のみで学習する |
 
 `mujou.pc` のノードも [`pc.msg.Activity`][mujou.pc.msg.Activity] を使い、活動と `y`・`mask`・`time` を 1 つのメッセージにまとめて送信する。
 

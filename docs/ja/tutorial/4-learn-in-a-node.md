@@ -35,22 +35,7 @@ the learner's weight = -0.988, bias = 0.498
 | [`recv_with_time`][mujou.Port.recv_with_time] の時刻を前回と比較し、新しいバッチごとに 1 回だけ学習                      | 学習ノードは教師より速く動作し同じバッチを複数回読み取るため                   | [新しい値か読み直しか](../topics/ports.md#new-or-reread)    |
 | 勾配は通常の PyTorch で計算し、計算グラフは 1 回の更新内に完結                                                           | ノードをまたぐ計算グラフは局所性を損なうため                                   | [ノードが守る規則](../concepts.md#rules)                    |
 
-```mermaid
-sequenceDiagram
-    participant T as 教師（10 ms ごと）
-    participant C as 学習ノードの prev
-    participant L as 学習ノード（5 ms ごと）
-    L->>C: recv_with_time()
-    C-->>L: 初期値、時刻 None → 学習しない
-    T->>C: send(バッチ 1)
-    L->>C: recv_with_time()
-    C-->>L: バッチ 1、時刻 t1 → 学習する
-    L->>C: recv_with_time()
-    C-->>L: バッチ 1、時刻 t1（前回と同じ）→ 学習しない
-    T->>C: send(バッチ 2)
-    L->>C: recv_with_time()
-    C-->>L: バッチ 2、時刻 t2 → 学習する
-```
+`recv_with_time()` が初期値の時刻 `None` または前回と同じ時刻を返したときは学習をスキップし、新しい時刻のバッチが届いたときだけ学習する。
 
 ### 時間で学習する {#learn-by-time}
 
@@ -60,21 +45,7 @@ $$
 \frac{dW}{dt} = -\text{rate}\,\frac{\partial L}{\partial W}
 $$
 
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 130" role="img" aria-label="25 ms の elapsed を MAX_STEP（10 ms）以下の 3 つの等分ステップに分割する例">
-<path class="mujou-brace" d="M 80 38 Q 80 30 88 30 L 572 30 Q 580 30 580 38"/>
-<text class="mujou-label" x="330" y="22" text-anchor="middle">elapsed = 25 ms（例）</text>
-<line class="mujou-axis" x1="80" y1="70" x2="580" y2="70"/>
-<g class="mujou-tick-a"><line x1="80" y1="58" x2="80" y2="82"/><line x1="247" y1="58" x2="247" y2="82"/><line x1="413" y1="58" x2="413" y2="82"/><line x1="580" y1="58" x2="580" y2="82"/></g>
-<text class="mujou-note" x="163" y="54" text-anchor="middle">ステップ 1 ≈ 8.3 ms</text>
-<text class="mujou-note" x="330" y="54" text-anchor="middle">ステップ 2 ≈ 8.3 ms</text>
-<text class="mujou-note" x="497" y="54" text-anchor="middle">ステップ 3 ≈ 8.3 ms</text>
-<path class="mujou-brace" d="M 80 92 Q 80 100 88 100 L 272 100 Q 280 100 280 92"/>
-<text class="mujou-note" x="180" y="118" text-anchor="middle">MAX_STEP = 10 ms</text>
-<text class="mujou-label" x="440" y="118" text-anchor="middle">n = ceil(25 / 10) = 3</text>
-</svg>
-<figcaption><code>n = max(1, ceil(elapsed / MAX_STEP))</code> 個の等分ステップに分割し、各ステップで陽的 Euler 法を 1 回適用</figcaption>
-</figure>
+経過時間 `elapsed` は `n = max(1, ceil(elapsed / MAX_STEP))` 個の等分ステップに分けて各ステップで陽的 Euler 法を 1 回適用する（たとえば `elapsed` が 25 ms、`MAX_STEP` が 10 ms のときは約 8.3 ms ずつ 3 ステップに等分する）。
 
 ## 実行 {#run}
 

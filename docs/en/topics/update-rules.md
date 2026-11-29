@@ -48,29 +48,12 @@ This example carries the activity and the error on one connection (`hidden.next`
 
 ## Relaying the target {#relay-targets}
 
-=== "Avoid: the target on a port of its own"
+Because nodes run asynchronously, sending the activity `h` and the target `y` on separate ports lets them get out of step. Carrying `y` and `time` in the same message as `h` keeps predictions, targets, and errors matched to the same sample.
 
-    ```mermaid
-    sequenceDiagram
-        participant H as hidden
-        participant O as output
-        H->>O: activity h (sample 2)
-        Note over O: the target port still holds y of sample 1
-        O->>O: compares the prediction for sample 2 with y of sample 1
-        H->>O: target y (sample 2)
-    ```
-
-=== "Write instead: one message"
-
-    ```mermaid
-    sequenceDiagram
-        participant H as hidden
-        participant O as output
-        H->>O: h, y, time (sample 2)
-        O->>O: compares the prediction with its own target
-        O->>H: e, time
-        H->>H: learns only from the error whose time is that of the input it holds
-    ```
+| Approach                                         | What happens                                                                                                                                        |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Avoid: target on a separate port                 | `output` can read `h` of sample 2 while the target port still holds `y` of sample 1, comparing across different samples                             |
+| Recommended: `h`, `y`, and `time` in one message | `output` compares against the same sample's `y` and returns `(e, time)`; `hidden` learns only from an error whose `time` matches the input it holds |
 
 The nodes of `mujou.pc` also carry `y`, `mask` and `time` in the same message as the activity, a [`pc.msg.Activity`][mujou.pc.msg.Activity].
 

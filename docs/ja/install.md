@@ -1,13 +1,6 @@
 # 📦 インストール
 
-```mermaid
-flowchart LR
-    Q{"サンプルを実行する？<br>mujou を開発する？"}
-    Q -->|"いいえ"| P["PyPI からインストール<br>uv add / pip install"]
-    Q -->|"はい"| S["ソースからビルド<br>git clone → uv sync"]
-    P --> C["動作確認"]
-    S --> C
-```
+通常の利用は [PyPI からインストール](#pypi) し、サンプルの実行や mujou の開発には [ソースからビルド](#source) する。
 
 ## 動作要件 {#requirements}
 

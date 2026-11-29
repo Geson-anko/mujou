@@ -4,13 +4,7 @@
 
 ## 手順 {#steps}
 
-```mermaid
-flowchart LR
-    A["Run<br/>（実行中または正常終了後）"] -->|"run.state_dict()"| T["状態ツリー<br/>（CPU 上の通常の dict）"]
-    T -->|"torch.save"| F[("ファイル")]
-    F -->|"torch.load"| T2["状態ツリー"]
-    T2 -->|"mujou.run(新しいインスタンス, state=tree)"| B["続きから実行する Run"]
-```
+実行中または正常終了後の `Run` から `run.state_dict()` で状態ツリー（CPU 上の通常の `dict`）を取得し、`torch.save`・`torch.load` で保存・読み込みして、新しいインスタンスの `mujou.run(..., state=tree)` に渡す。
 
 ```python
 --8<-- "examples/save_and_restore.py"
@@ -51,16 +45,12 @@ sequenceDiagram
 
 ## 独自の値を状態に含める {#custom-state}
 
-```mermaid
-flowchart TD
-    A["ノードの属性値"] --> Q1{"テンソルまたは mujou.Stateful<br/>（nn.Module を含む）？"}
-    Q1 -- はい --> S["自動で含まれる<br/>（self.generator の状態も対象）"]
-    Q1 -- いいえ --> Q2{"実行中に変化する？"}
-    Q2 -- いいえ --> C["設定値（状態には含まれない）"]
-    Q2 -- はい --> Q3{"既定の torch.load で読み込める型？"}
-    Q3 -- はい --> R["register_state で登録"]
-    Q3 -- "いいえ（deque など）" --> O["state_dict と load_state_dict をオーバーライド"]
-```
+| 属性の種類                                                           | 扱い                                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------- |
+| テンソルまたは `mujou.Stateful`（`nn.Module` を含む）                | 自動で状態に含まれる（`self.generator` の状態も対象） |
+| 実行中に変化しない設定値                                             | 状態に含まれない                                      |
+| 実行中に変化し、既定の `torch.load` で読み込める型                   | `register_state` で登録                               |
+| 実行中に変化し、既定の `torch.load` で読み込めない型（`deque` など） | `state_dict` と `load_state_dict` をオーバーライド    |
 
 自作クラスは `state_dict` と `load_state_dict` を定義しただけでは状態に含まれないため、[`Stateful`][mujou.Stateful] を継承する（通常の値の登録規則は [`register_state`][mujou.Node.register_state] を参照）。
 

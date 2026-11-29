@@ -1,13 +1,6 @@
 # 📦 Installation
 
-```mermaid
-flowchart LR
-    Q{"Run the examples?<br>Work on Mujou?"}
-    Q -->|"No"| P["Install from PyPI<br>uv add / pip install"]
-    Q -->|"Yes"| S["Build from source<br>git clone → uv sync"]
-    P --> C["Check the installation"]
-    S --> C
-```
+For normal use, [install from PyPI](#pypi); to run the examples or work on Mujou, [build from source](#source).
 
 ## Requirements {#requirements}
 
