@@ -103,6 +103,7 @@ strict = ["./src/"]
 exclude = [
     "**/__pycache__",
     "**/.venv",
+    ".agents/worktrees/",
     ".claude/worktrees/",
 ]
 reportImplicitOverride = true
@@ -118,6 +119,7 @@ exclude = [
     ".ruff_cache",
     ".venv",
     ".vscode",
+    ".agents/worktrees",
     ".claude/worktrees",
     "build",
     "dist",

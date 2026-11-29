@@ -1,5 +1,5 @@
 # Vendored from https://github.com/nanaism/yomiyasu as is: replaced wholesale on update.
-exclude: ^\.claude/skills/yomiyasu/
+exclude: ^\.agents/skills/yomiyasu/
 
 default_language_version:
   python: python3.14
@@ -72,9 +72,9 @@ repos:
       - id: mdformat
         args: ["--number"]
         # memory/ uses [[wiki-links]] between memories, which mdformat escapes
-        # into \[\[...\]\] and thereby breaks. .claude/ skills and specs/ contain
+        # into \[\[...\]\] and thereby breaks. .agents/ skills and specs/ contain
         # LaTeX whose escaping mdformat would also alter. docs/ has its own entry below.
-        exclude: ^(memory/|\.claude/|specs/|docs/)
+        exclude: ^(memory/|\.agents/|specs/|docs/)
         additional_dependencies:
           - mdformat-gfm
           - mdformat-tables

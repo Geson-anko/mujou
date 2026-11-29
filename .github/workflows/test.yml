@@ -6,8 +6,8 @@ on:
     paths: &paths
       - "**/*.py"
       - "**/*.pyi"
-      - ".claude/hooks/**"
-      - ".claude/scripts/**"
+      - ".agents/hooks/**"
+      - ".agents/hooks.json"
       - "**/*.rs"
       - "**/Cargo.toml"
       - "Cargo.lock"
