@@ -46,26 +46,7 @@ The `batch=B` of [`pc.Chain`][mujou.pc.Chain] is the shape the specs of `x` and 
 | `learn_interval`             | When to learn while a batch is shown                                     | `0.75 * SHOWN`: after 24 ms from the write                            | [Choosing the time constants](../topics/pc.md#choose-time-constants) |
 | How long to show (`seconds`) | How long each batch is shown                                             | `SHOWN = 0.032`                                                       | [Choosing the time constants](../topics/pc.md#choose-time-constants) |
 
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 175" role="img" aria-label="The 32 milliseconds of showing one batch. The batch is written at 0 ms, every node updates every 2 ms, the first prediction arrives before learning, the nodes learn at the first update after 24 ms, and pc.show returns at 32 ms">
-<line class="mujou-axis" x1="70" y1="140" x2="615" y2="140"/>
-<g class="mujou-tick-a"><line x1="80" y1="40" x2="80" y2="140"/><line x1="464" y1="40" x2="464" y2="140"/><line x1="592" y1="22" x2="592" y2="140"/></g>
-<text class="mujou-label" x="86" y="34">write</text>
-<text class="mujou-label" x="464" y="34" text-anchor="middle">learn</text>
-<text class="mujou-label" x="592" y="16" text-anchor="end">pc.show returns</text>
-<text class="mujou-note" x="96" y="66">the first prediction arrives (nothing learned yet)</text>
-<text class="mujou-note" x="10" y="99">each node</text>
-<line class="mujou-lane" x1="80" y1="95" x2="600" y2="95"/>
-<g class="mujou-tick-b"><line x1="112" y1="85" x2="112" y2="105"/><line x1="144" y1="85" x2="144" y2="105"/><line x1="176" y1="85" x2="176" y2="105"/><line x1="208" y1="85" x2="208" y2="105"/><line x1="240" y1="85" x2="240" y2="105"/><line x1="272" y1="85" x2="272" y2="105"/><line x1="304" y1="85" x2="304" y2="105"/><line x1="336" y1="85" x2="336" y2="105"/><line x1="368" y1="85" x2="368" y2="105"/><line x1="400" y1="85" x2="400" y2="105"/><line x1="432" y1="85" x2="432" y2="105"/><line x1="496" y1="85" x2="496" y2="105"/><line x1="528" y1="85" x2="528" y2="105"/><line x1="560" y1="85" x2="560" y2="105"/></g>
-<path class="mujou-brace" d="M 112 110 Q 112 116 118 116 L 138 116 Q 144 116 144 110"/>
-<text class="mujou-note" x="150" y="126">tau.period = 2 ms</text>
-<text class="mujou-note" x="80" y="156" text-anchor="middle">0</text>
-<text class="mujou-note" x="464" y="156" text-anchor="middle">24 ms</text>
-<text class="mujou-note" x="592" y="156" text-anchor="middle">32 ms</text>
-<text class="mujou-label" x="615" y="172" text-anchor="end">the run's timer →</text>
-</svg>
-<figcaption>The 32 ms (<code>SHOWN</code>) during which this example shows one batch. The nodes learn once, at the first update after <code>learn_interval</code> = 24 ms has passed since the write</figcaption>
-</figure>
+While this example shows one batch for 32 ms (`SHOWN`), each node updates every `tau.period` = 2 ms. Each node learns once at the first update after `learn_interval` = 24 ms has passed since the write, and `pc.show` returns at 32 ms (see [Choosing the time constants](../topics/pc.md#choose-time-constants) for the timeline).
 
 The weights are set when the modules are made (here by `torch.manual_seed(0)` in the host, before the run); the nodes of `mujou.pc` do not initialize them again.
 

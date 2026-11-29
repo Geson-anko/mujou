@@ -16,19 +16,6 @@ Mujou is a deep learning framework in which a network of connected nodes keeps i
 
 ## A network that keeps learning {#continual}
 
-```mermaid
-flowchart TB
-    subgraph T["Conventional machine learning"]
-        direction LR
-        T1["Train (repeat epochs)"] --> T2["Freeze the weights"] --> T3["Infer"]
-    end
-    subgraph M["Mujou"]
-        direction LR
-        M1["Input"] --> M2["Network (infers and learns at once)"] --> M3["Output"]
-        M2 -->|"weights keep changing"| M2
-    end
-```
-
 The name comes from 無常 (*mujō*, impermanence: nothing stays the same), as in the Buddhist phrase 諸行無常. Mujou builds machines that keep learning from a stream and keep changing, for uses that learn while they act, such as real-time processing and robotics.
 
 In the program below, a chain of PC-ALM nodes (three of them learning) keeps running while each incoming batch is first predicted and then learned from as a regression (walked through in [5. Learn with PC-ALM](tutorial/5-learn-with-pc.md)).

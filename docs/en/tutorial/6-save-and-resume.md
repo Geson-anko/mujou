@@ -4,13 +4,7 @@ This page takes the state of a run, saves it to a file, and resumes from it in a
 
 ## The steps {#steps}
 
-```mermaid
-flowchart LR
-    A["Run<br/>(running, or ended normally)"] -->|"run.state_dict()"| T["State tree<br/>(a plain dict on the CPU)"]
-    T -->|"torch.save"| F[("File")]
-    F -->|"torch.load"| T2["State tree"]
-    T2 -->|"mujou.run(new instance, state=tree)"| B["Run that continues"]
-```
+Take the state tree (a plain `dict` on the CPU) with `run.state_dict()` while a run is going or after it ends normally, save and load it with `torch.save` and `torch.load`, and pass it to `mujou.run(..., state=tree)` with a new instance.
 
 ```python
 --8<-- "examples/save_and_restore.py"
@@ -51,16 +45,12 @@ sequenceDiagram
 
 ## Values of your own in the state {#custom-state}
 
-```mermaid
-flowchart TD
-    A["The value of a node's attribute"] --> Q1{"A tensor, or a mujou.Stateful<br/>(including nn.Module)?"}
-    Q1 -- yes --> S["In the state by itself<br/>(so is the state of self.generator)"]
-    Q1 -- no --> Q2{"Changes while the node runs?"}
-    Q2 -- no --> C["A setting; not in the state"]
-    Q2 -- yes --> Q3{"A type the default torch.load reads?"}
-    Q3 -- yes --> R["Register it with register_state"]
-    Q3 -- "no (a deque, ...)" --> O["Override state_dict and load_state_dict"]
-```
+| Kind of attribute                                                          | Handling                                                     |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Tensor or `mujou.Stateful` (including `nn.Module`)                         | In the state by itself (so is the state of `self.generator`) |
+| Setting that does not change while the node runs                           | Not in the state                                             |
+| Value that changes and the default `torch.load` reads                      | Register with `register_state`                               |
+| Value that changes and the default `torch.load` cannot read (`deque`, ...) | Override `state_dict` and `load_state_dict`                  |
 
 A class of your own does not enter the state just by having `state_dict` and `load_state_dict`; inherit [`Stateful`][mujou.Stateful] (the rules for registering a plain value are in [`register_state`][mujou.Node.register_state]).
 

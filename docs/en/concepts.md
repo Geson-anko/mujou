@@ -68,18 +68,6 @@ stateDiagram-v2
 
 The node class, not a setting, decides how much computation one node holds (one layer, several layers, or a whole model); put layers that should learn together by backpropagation in one node class.
 
-```mermaid
-flowchart LR
-    subgraph N1["Node 1 (two layers learning together by BP; synchronous inside)"]
-        direction LR
-        L1["Linear"] --> R["ReLU"] --> L2["Linear"]
-    end
-    subgraph N2["Node 2"]
-        L3["Linear"]
-    end
-    N1 -. "message (asynchronous)" .-> N2
-```
-
 ??? question "Why does a node hold no loop?"
 
     Mujou runs many nodes on a few worker threads. When a node holds only one update, Mujou decides when and on which thread to call it. That is also what lets it stop every node to take the state, and lets a test update the nodes one step at a time.
@@ -116,20 +104,10 @@ Use a [`Port`][mujou.Port] to receive from one peer (it may send to any number),
 
 A [`Network`][mujou.Network] is a container: you assign nodes to its attributes and `connect` their ports. It runs nothing itself. Assign a child's port to the network's own attribute (`prev` and `next` by convention), and the network connects from outside like a node (code in [Network](tutorial/1-run.md#network)).
 
-```mermaid
-flowchart TB
-    subgraph net["mujou.run(Classifier())"]
-        R["Classifier (root)"] -->|body| B["Stack"]
-        R -->|head| H["Head<br/>path head"]
-        B -->|l1| L1["Hidden<br/>path body.l1"]
-        B -->|l2| L2["Hidden<br/>path body.l2"]
-    end
-    subgraph one["mujou.run(Head())"]
-        N["Head (root node)<br/>path #quot;#quot;"]
-    end
-```
+Each node gets a path made of the attribute names from the root joined by `.`; paths are the keys of the state tree (for renaming an attribute, see [When you resume](tutorial/6-save-and-resume.md#restore)).
 
-Paths are the keys of the state tree (for renaming an attribute, see [When you resume](tutorial/6-save-and-resume.md#restore)).
+- `mujou.run(Classifier())`: a direct attribute `head` has path `"head"`, and `l1` inside a nested `body` has path `"body.l1"`
+- `mujou.run(Head())`: a single node run as the root has path `""`
 
 To put several networks side by side in one run, use a [`Group`][mujou.Group] ([Groups](topics/groups.md)).
 

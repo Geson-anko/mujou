@@ -35,22 +35,7 @@ the learner's weight = -0.988, bias = 0.498
 | It compares the time from [`recv_with_time`][mujou.Port.recv_with_time] with the last one, and learns once from each new batch                | The learner runs faster than the teacher and reads the same batch more than once                                    | [New value or re-read](../topics/ports.md#new-or-reread)             |
 | Gradients come from plain PyTorch, and the graph stays inside one update                                                                      | A graph that crosses nodes breaks locality                                                                          | [Rules a node keeps](../concepts.md#rules)                           |
 
-```mermaid
-sequenceDiagram
-    participant T as Teacher (every 10 ms)
-    participant C as The learner's prev
-    participant L as Learner (every 5 ms)
-    L->>C: recv_with_time()
-    C-->>L: initial value, time None → does not learn
-    T->>C: send(batch 1)
-    L->>C: recv_with_time()
-    C-->>L: batch 1, time t1 → learns
-    L->>C: recv_with_time()
-    C-->>L: batch 1, time t1 (as before) → does not learn
-    T->>C: send(batch 2)
-    L->>C: recv_with_time()
-    C-->>L: batch 2, time t2 → learns
-```
+When `recv_with_time()` returns `None` (the initial value) or the same time as before, the learner skips learning and updates only when a batch with a new time arrives.
 
 ### Learn by time {#learn-by-time}
 
@@ -60,21 +45,7 @@ $$
 \frac{dW}{dt} = -\text{rate}\,\frac{\partial L}{\partial W}
 $$
 
-<figure class="mujou-diagram">
-<svg viewBox="0 0 640 130" role="img" aria-label="An elapsed of 25 milliseconds split into 3 equal steps, each no longer than MAX_STEP of 10 milliseconds">
-<path class="mujou-brace" d="M 80 38 Q 80 30 88 30 L 572 30 Q 580 30 580 38"/>
-<text class="mujou-label" x="330" y="22" text-anchor="middle">elapsed = 25 ms (for example)</text>
-<line class="mujou-axis" x1="80" y1="70" x2="580" y2="70"/>
-<g class="mujou-tick-a"><line x1="80" y1="58" x2="80" y2="82"/><line x1="247" y1="58" x2="247" y2="82"/><line x1="413" y1="58" x2="413" y2="82"/><line x1="580" y1="58" x2="580" y2="82"/></g>
-<text class="mujou-note" x="163" y="54" text-anchor="middle">step 1 ≈ 8.3 ms</text>
-<text class="mujou-note" x="330" y="54" text-anchor="middle">step 2 ≈ 8.3 ms</text>
-<text class="mujou-note" x="497" y="54" text-anchor="middle">step 3 ≈ 8.3 ms</text>
-<path class="mujou-brace" d="M 80 92 Q 80 100 88 100 L 272 100 Q 280 100 280 92"/>
-<text class="mujou-note" x="180" y="118" text-anchor="middle">MAX_STEP = 10 ms</text>
-<text class="mujou-label" x="440" y="118" text-anchor="middle">n = ceil(25 / 10) = 3</text>
-</svg>
-<figcaption>Split into <code>n = max(1, ceil(elapsed / MAX_STEP))</code> equal steps, each one step of explicit Euler</figcaption>
-</figure>
+The node splits `elapsed` into `n = max(1, ceil(elapsed / MAX_STEP))` equal steps and applies one step of explicit Euler per step (for example, 25 ms with `MAX_STEP` of 10 ms is split into 3 steps of about 8.3 ms each).
 
 ## The run {#run}
 

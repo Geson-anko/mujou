@@ -1,73 +1,63 @@
 # 💾 6. 保存と再開
 
-実行の状態を取得してファイルに保存し、同じ構成の新しいインスタンスで続きから再開する。
+実行の状態を取得してファイルに保存し、同じネットワークの新しいインスタンスでその状態から再開する。
 
 ## 手順 {#steps}
 
-```mermaid
-flowchart LR
-    A["Run<br/>（実行中、または正常に終了した後）"] -->|"run.state_dict()"| T["状態の木<br/>（CPU の上の素の dict）"]
-    T -->|"torch.save"| F[("ファイル")]
-    F -->|"torch.load"| T2["状態の木"]
-    T2 -->|"mujou.run(新しいインスタンス, state=tree)"| B["続きから走る Run"]
-```
+実行中または正常終了後の `Run` から `run.state_dict()` で状態ツリー（CPU 上の通常の `dict`）を取得し、`torch.save`・`torch.load` で保存・読み込みして、新しいインスタンスの `mujou.run(..., state=tree)` に渡す。
 
 ```python
 --8<-- "examples/save_and_restore.py"
 ```
 
-木の形は [`Run.state_dict`][mujou.Run.state_dict] にある。ネットワークは 1 回だけ走るため、木を取ったインスタンスでは再開できない。同じ構成の新しいインスタンスを作る（[ノードが守る規則](../concepts.md#rules)）。
+ツリーの構造は [`Run.state_dict`][mujou.Run.state_dict] に記載されている。ネットワークは 1 回しか実行できないため、状態を取得したインスタンスでは再開できない。同じネットワークの新しいインスタンスを作成する（[ノードが守る規則](../concepts.md#rules)）。
 
-## 取得する間の一時停止 {#pause}
+## 状態取得時の一時停止 {#pause}
 
 ```mermaid
 sequenceDiagram
     participant H as ホスト
-    participant R as 実行
+    participant R as Run
     participant N as 各ノード
     H->>R: run.state_dict()
-    R->>N: 一時停止を求める（タイマーも止まる）
-    N->>N: いまの on_update を最後まで終える
+    R->>N: 一時停止を要求（タイマーも停止）
+    N->>N: 実行中の on_update を完了
     N->>N: on_pause()
-    R->>R: 全ノードの状態を複製する（どれも同じ時刻）
+    R->>R: 全ノードの状態を同時刻でコピー
     N->>N: on_resume()
-    R-->>H: 状態の木
-    Note over N: 止まっていた時間は以後の dt に入らない
+    R-->>H: 状態ツリー
+    Note over N: 停止中の時間は以降の dt に含まれない
 ```
 
-止まっている間の I/O は [`on_pause`][mujou.Node.on_pause] と `on_resume` で止められる。例外で終わった実行からは状態を取れない。長い実行は実行中に定期的に取る（[例外の後の状態](../topics/errors.md#state)）。
+停止中の I/O は [`on_pause`][mujou.Node.on_pause] と `on_resume` で中断できる。例外で終了した実行からは状態を取得できないため、長時間の実行では定期的に取得する（[例外の後の状態](../topics/errors.md#state)）。
 
-## 再開するときの注意 {#restore}
+## 再開時の注意点 {#restore}
 
-| 気をつけるもの     | 再開した実行では                                                    | 詳しく                                                     |
-| ------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| タイマー           | 木の時刻から始まる専用のタイマーで走る                              | [再開した実行のタイマー](../topics/time.md#restored-timer) |
-| ネットワークと状態 | 木を取ったものと同じパス・Port・接続、同じ状態のキーと shape にする | [`mujou.run`][mujou.run] の `state`                        |
-| 入力               | `inputs` は状態の後に書かれ、木の値を置き換える                     | `mujou.run` の `inputs`                                    |
+| 項目               | 再開した実行での扱い                                        | 詳細                                                       |
+| ------------------ | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| タイマー           | ツリーの時刻から始まる専用タイマーで動作                    | [再開した実行のタイマー](../topics/time.md#restored-timer) |
+| ネットワークと状態 | 保存元と同じパス・Port・接続、同じ状態のキーと shape が必要 | [`mujou.run`][mujou.run] の `state`                        |
+| 入力               | `inputs` は状態の後に書き込まれ、ツリーの値を上書き         | `mujou.run` の `inputs`                                    |
 
-!!! warning "属性名を変えるとパスが変わる"
+!!! warning "属性名の変更でパスが変わる"
 
-    ノードのパスは属性名から作られるため、属性名を変えると変える前の木では再開できない。
+    ノードのパスは属性名から決まるため、属性名を変更すると変更前に保存したツリーでは再開できない。
 
-## 自分の値を状態に入れる {#custom-state}
+## 独自の値を状態に含める {#custom-state}
 
-```mermaid
-flowchart TD
-    A["ノードの属性の値"] --> Q1{"テンソル、または mujou.Stateful<br/>（nn.Module を含む）？"}
-    Q1 -- はい --> S["自動で入る<br/>（self.generator の状態も）"]
-    Q1 -- いいえ --> Q2{"実行中に変わる？"}
-    Q2 -- いいえ --> C["設定。状態に入らない"]
-    Q2 -- はい --> Q3{"既定の torch.load が読める型？"}
-    Q3 -- はい --> R["register_state で登録する"]
-    Q3 -- "いいえ（deque など）" --> O["state_dict と load_state_dict を override する"]
-```
+| 属性の種類                                                           | 扱い                                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------- |
+| テンソルまたは `mujou.Stateful`（`nn.Module` を含む）                | 自動で状態に含まれる（`self.generator` の状態も対象） |
+| 実行中に変化しない設定値                                             | 状態に含まれない                                      |
+| 実行中に変化し、既定の `torch.load` で読み込める型                   | `register_state` で登録                               |
+| 実行中に変化し、既定の `torch.load` で読み込めない型（`deque` など） | `state_dict` と `load_state_dict` をオーバーライド    |
 
-自作クラスは `state_dict` と `load_state_dict` を持つだけでは状態に入らず、[`Stateful`][mujou.Stateful] を継承する（素の値の登録規則は [`register_state`][mujou.Node.register_state]）。
+自作クラスは `state_dict` と `load_state_dict` を定義しただけでは状態に含まれないため、[`Stateful`][mujou.Stateful] を継承する（通常の値の登録規則は [`register_state`][mujou.Node.register_state] を参照）。
 
 === "避ける"
 
     ```python
-    class Counter:  # 同じ名前のメソッドを持つだけでは状態に入らない
+    class Counter:  # 同名メソッドを定義するだけでは状態に含まれない
         def state_dict(self) -> dict[str, int]: ...
         def load_state_dict(self, state: Mapping[str, int]) -> None: ...
     ```
@@ -75,14 +65,14 @@ flowchart TD
 === "こう書く"
 
     ```python
-    class Counter(mujou.Stateful):  # 継承すれば属性にしたとき自動で入る
+    class Counter(mujou.Stateful):  # 継承すれば属性にしたとき自動で状態に含まれる
         def state_dict(self) -> dict[str, int]: ...
         def load_state_dict(self, state: Mapping[str, int]) -> None: ...
     ```
 
-### state_dict と load_state_dict を override する {#override}
+### state_dict と load_state_dict をオーバーライドする {#override}
 
-`state_dict` は `super().state_dict()` に自分のキーを足して返し、`load_state_dict` は自分のキーを除いた残りを `super().load_state_dict` に渡して、木のテンソルは clone して持つ。
+`state_dict` は `super().state_dict()` に独自のキーを追加して返す。`load_state_dict` はそれらのキーを除いた状態を `super().load_state_dict` へ渡し、ツリーのテンソルは `clone` で複製して保持する。
 
 ```python
 from collections import deque
@@ -107,18 +97,18 @@ class Recent(Node):
 
     @override
     def load_state_dict(self, state: Mapping[str, Any]) -> None:
-        self.recent = deque((x.clone() for x in state["recent"]), maxlen=8)  # 木の値は写して持つ
+        self.recent = deque((x.clone() for x in state["recent"]), maxlen=8)  # ツリーの値は複製して保持
         super().load_state_dict({k: v for k, v in state.items() if k != "recent"})
 ```
 
 ## ファイル {#files}
 
-| 読み方                                             | 読めるもの                                           | 注意                                                                            |
-| -------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `torch.load(f)`（既定の `weights_only=True`）      | テンソル・数値・文字列・dict・list・tuple からなる木 | 自作クラスの値（`register_state` や override で入れたもの）が入った木は読めない |
-| `torch.load(f, weights_only=False)`・`pickle.load` | 自作クラスの値も                                     | ファイルの中のコードを実行できる。信頼できないファイルを読まない                |
+| 読み込み方法                                       | 読み込める対象                                               | 注意点                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `torch.load(f)`（既定の `weights_only=True`）      | テンソル・数値・文字列・dict・list・tuple で構成されたツリー | 自作クラスのオブジェクト（`register_state` やオーバーライドで追加した値）を含むツリーは読み込み不可 |
+| `torch.load(f, weights_only=False)`・`pickle.load` | 自作クラスのオブジェクトも読み込み可能                       | ファイル内のコードが実行される可能性があるため、信頼できないファイルは読み込まない                  |
 
 ## 次へ
 
-- 1 つのタイマーで走る複数の実行の状態を同じ時刻で取る: [時間](../topics/time.md#multi-run-state)
-- 各部分の詳細はトピックへ。まずは [Port と Channel](../topics/ports.md)
+- 1 つのタイマーで動作する複数実行の状態を同時刻で取得: [時間](../topics/time.md#multi-run-state)
+- 各項目の詳細はトピックへ。まずは [Port と Channel](../topics/ports.md)

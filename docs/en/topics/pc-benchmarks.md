@@ -4,10 +4,7 @@
 
 ## MNIST {#mnist}
 
-```mermaid
-flowchart LR
-    I["input<br/>784"] --> L0["layer0<br/>784 → 256, ReLU"] --> L1["layer1<br/>256 → 256, ReLU"] --> O["output<br/>256 → 10<br/>cross-entropy"]
-```
+Architecture: `input` (784) → `layer0` (256, ReLU) → `layer1` (256, ReLU) → `output` (10, cross-entropy)
 
 | Result (seed 0)              | PC-ALM                                  | BP     |
 | ---------------------------- | --------------------------------------- | ------ |
@@ -48,14 +45,7 @@ uv run python examples/mnist/main.py --epochs 1 --watch
 
 ## CIFAR-10 {#cifar-10}
 
-```mermaid
-flowchart LR
-    I["input"] --> L0
-    subgraph R["ResNet-20 (on CUDA)"]
-        direction LR
-        L0["layer0<br/>stem and first stage"] --> L1["layer1<br/>second stage"] --> L2["layer2<br/>third stage"] --> O["output<br/>head"]
-    end
-```
+Architecture (ResNet-20, 5 nodes): `input` → `layer0` (stem and first stage) → `layer1` (second stage) → `layer2` (third stage) → `output` (head), with `layer0` through `output` on CUDA.
 
 | Result (seed 0)         | PC-ALM | BP       |
 | ----------------------- | ------ | -------- |

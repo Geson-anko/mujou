@@ -88,17 +88,7 @@ The host reads any port of the run that sends, connected or not. Reading a conne
 
 ### subscribe {#subscribe}
 
-```mermaid
-sequenceDiagram
-    participant N as Node
-    participant H as Host (subscribe)
-    Note over H: gets the latest value v0 at once
-    N-->>H: send(v1)
-    Note over H: gets v1 and handles it
-    N-->>H: send(v2)
-    N-->>H: send(v3)
-    Note over H: gets v3, the latest when it is done (v2 is skipped)
-```
+`subscribe` yields the latest value immediately when called, then each newer value as it arrives. If the port updates multiple times while you handle a value, intermediate values are skipped and the next iteration yields the latest one.
 
 ```python
 --8<-- "examples/subscribe.py:subscribe"

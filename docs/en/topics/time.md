@@ -4,14 +4,12 @@ Each run has one time axis: every node's `dt`, every message's time and every pa
 
 ## The timers {#timers}
 
-```mermaid
-flowchart TD
-    Q{"How is it run?"}
-    Q -- "mujou.run(net)" --> G["global_timer<br/>shared with other runs"]
-    Q -- "mujou.run(net, timer=Timer())" --> O["The Timer passed<br/>for that run only"]
-    Q -- "mujou.run(net, state=tree)" --> R["A new Timer<br/>starting at the tree's time"]
-    Q -- "mujou.run_manually(net)" --> V["VirtualTimer<br/>moves only when advanced"]
-```
+| How it is run                   | Timer used                                  |
+| ------------------------------- | ------------------------------------------- |
+| `mujou.run(net)`                | `global_timer` (shared with other runs)     |
+| `mujou.run(net, timer=Timer())` | The `Timer` passed (for that run only)      |
+| `mujou.run(net, state=tree)`    | A new `Timer` (starting at the tree's time) |
+| `mujou.run_manually(net)`       | `VirtualTimer` (moves only when advanced)   |
 
 The timer types (Timer, VirtualTimer, ReadOnlyTimer, Timestamp, global_timer) are in [`mujou.time`][mujou.time].
 
@@ -133,14 +131,7 @@ Your pause and the pause for taking the state ([Save and Resume](../tutorial/6-s
 
 ## The timer of a resumed run {#restored-timer}
 
-```mermaid
-flowchart LR
-    G["a and b on global_timer<br/>states taken at time T"] --> TA["tree_a (time T)"]
-    G --> TB2["tree_b (time T)"]
-    TA -->|"mujou.run(a2, state=tree_a)"| RA["A new Timer<br/>moving on from T"]
-    TB2 -->|"mujou.run(b2, state=tree_b)"| RB["Another new Timer<br/>moving on from T"]
-    RA -.-|"drift apart; pausing one does not pause the other"| RB
-```
+Even when two runs are resumed from states taken at the same time T, each `mujou.run(..., state=...)` creates its own new `Timer` moving on from T. The two timers drift apart, and pausing one does not pause the other.
 
 ```python
 --8<-- "examples/timers.py:restore"

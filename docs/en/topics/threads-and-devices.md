@@ -12,17 +12,7 @@ flowchart LR
 
 ## The workers {#workers}
 
-```mermaid
-flowchart LR
-    subgraph Q["Scheduled updates (earliest due first)"]
-        direction TB
-        U1["update of node C"] ~~~ U2["update of node A"] ~~~ U3["update of node B"]
-    end
-    Q -->|"after one hook, take the next"| W1["Worker 1"]
-    Q --> W2["Worker 2"]
-```
-
-A run does not start a thread per node, so with many nodes the threads stay few, and the OS does not spend its time switching between them. The number of workers and its default are under `workers` of [`mujou.run`][mujou.run].
+Each worker takes the earliest due update, runs one hook, and then takes the next. A run does not start a thread per node, so with many nodes the threads stay few, and the OS does not spend its time switching between them. The number of workers and its default are under `workers` of [`mujou.run`][mujou.run].
 
 ??? question "Why is the default halved while the GIL is enabled?"
 
@@ -94,29 +84,22 @@ Received messages arrive on the node's [`device`][mujou.Node.device], so allocat
 
 ### What Mujou does for a CUDA node {#cuda}
 
-```mermaid
-sequenceDiagram
-    participant W as Worker
-    participant N as CUDA node
-    participant S as Node's own stream
-    W->>N: make the device and stream current
-    W->>N: on_update(dt)
-    N->>S: queue operations
-    W->>S: wait for the queued work
-    Note over W: then on to the next work
-    Note over W,S: around taking the state, a thread of Mujou's own waits, not a worker
-```
+Each CUDA node has a stream of its own, and Mujou switches to it and waits for it, so the node writes no synchronization. For each hook, the worker runs the following steps:
 
-Each CUDA node has a stream of its own, and Mujou switches to it and waits for it, so the node writes no synchronization.
+1. Make the node's device and dedicated stream current.
+2. Call `on_update(dt)`, queueing operations on that stream.
+3. Wait for the queued work to finish before moving on to the next work.
+
+Around taking the state, a thread of Mujou's own waits, not a worker.
 
 ### How a message travels {#message-paths}
 
-```mermaid
-flowchart LR
-    A["CUDA node<br/>sends a tensor on its device"] -->|"if a CUDA node reads the port:<br/>copied on the node's stream,<br/>kept on the device"| P(("port"))
-    P -->|"device to device,<br/>no host memory in between<br/>(without peer access the driver may stage it)"| B["CUDA node"]
-    P -->|"a CPU copy when read"| C["CPU node<br/>host"]
-```
+When a CUDA node sends a tensor on its own device, the transfer path depends on the reader:
+
+| Sender → Reader              | Storage in the port and transfer path                                                                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CUDA node → CUDA node        | Copied on the sender's stream and kept on the device; transferred device to device without host memory (without peer access, the driver may stage it) |
+| CUDA node → CPU node or host | Copied to the CPU when read (kept on the sender's device if a CUDA node also reads the port)                                                          |
 
 The full rules are in [`Port.send`][mujou.Port.send], and the host's writes in [`Run.write`][mujou.Run.write]. A node that reads messages from a CUDA node on another device (a node on the CPU, or on another GPU) copies them on a stream of its own on that device, which Mujou makes current in each of its hooks too. A node on the CPU that reads no CUDA node does not touch CUDA, nor does it use the stream of a CUDA node left on the worker.
 

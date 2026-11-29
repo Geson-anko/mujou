@@ -1,28 +1,21 @@
 # 📦 インストール
 
-```mermaid
-flowchart LR
-    Q{"サンプルを動かす？<br>mujou を開発する？"}
-    Q -->|"いいえ"| P["PyPI からインストール<br>uv add / pip install"]
-    Q -->|"はい"| S["ソースからビルド<br>git clone → uv sync"]
-    P --> C["動作を確かめる"]
-    S --> C
-```
+通常の利用は [PyPI からインストール](#pypi) し、サンプルの実行や mujou の開発には [ソースからビルド](#source) する。
 
-## 必要なもの {#requirements}
+## 動作要件 {#requirements}
 
-| もの    | 条件                                                                                                                                                | PyPI から                        | ソースから |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
-| Python  | 3.14 以上。free-threaded 版の 3.14t を推奨、GIL ありも可（[理由](topics/threads-and-devices.md#workers)）                                           | 要る                             | 要る       |
-| PyTorch | mujou の依存として自動でインストールされる。CPU 版・別の CUDA 版は [PyTorch のインストールの手引き](https://pytorch.org/get-started/locally/)に従う | 自動                             | 自動       |
-| Rust    | 1.85 以上を [rustup](https://rustup.rs/) でインストール。ソースからのビルド用                                                                       | wheel の無いプラットフォームだけ | 要る       |
-| uv      | [uv](https://docs.astral.sh/uv/)。ソースからのビルド用                                                                                              | `uv add` を使うなら              | 要る       |
+| 要件    | 詳細                                                                                                                                               | PyPI から                        | ソースから |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------- |
+| Python  | 3.14 以上。free-threaded 版の 3.14t を推奨、GIL ありも可（[理由](topics/threads-and-devices.md#workers)）                                          | 必要                             | 必要       |
+| PyTorch | mujou の依存パッケージとして自動インストール。CPU 版や別の CUDA 版は [PyTorch インストールガイド](https://pytorch.org/get-started/locally/) に従う | 自動                             | 自動       |
+| Rust    | 1.85 以上を [rustup](https://rustup.rs/) でインストール。ソースビルド用                                                                            | wheel がないプラットフォームのみ | 必要       |
+| uv      | [uv](https://docs.astral.sh/uv/)。ソースビルド用                                                                                                   | `uv add` 使用時                  | 必要       |
 
 ## PyPI からインストールする {#pypi}
 
 === "uv"
 
-    uv のプロジェクトで:
+    uv プロジェクト内で:
 
     ```sh
     uv add mujou
@@ -36,7 +29,7 @@ flowchart LR
     pip install mujou
     ```
 
-wheel を公開しているプラットフォーム（ビルドは要らない）:
+wheel を公開しているプラットフォーム（ビルド不要）:
 
 | OS      | アーキテクチャ  | Python        |
 | ------- | --------------- | ------------- |
@@ -44,7 +37,7 @@ wheel を公開しているプラットフォーム（ビルドは要らない�
 | macOS   | arm64           | 3.14 と 3.14t |
 | Windows | x86_64          | 3.14 と 3.14t |
 
-依存ではマイナーバージョンを固定し、上げる前に [変更履歴](changelog.md) を読む。
+依存関係ではマイナーバージョンを固定し、バージョンを上げる前に [変更履歴](changelog.md) を確認する。
 
 ```toml
 dependencies = ["mujou~=0.1.0"]
@@ -55,10 +48,10 @@ dependencies = ["mujou~=0.1.0"]
 ```sh
 git clone https://github.com/Geson-anko/mujou.git
 cd mujou
-uv sync  # .venv/ を作り、依存（サンプルが使う numpy なども）を入れ、Rust のコアをビルドする
+uv sync  # .venv/ を作成し、依存パッケージ（サンプル用の numpy 等）をインストールして Rust コアをビルドする
 ```
 
-使う Python は `uv sync` の引数で選ぶ。
+使用する Python は `uv sync` の引数で指定する。
 
 === "3.14t（free-threaded、既定）"
 
@@ -72,18 +65,18 @@ uv sync  # .venv/ を作り、依存（サンプルが使う numpy なども）�
     uv sync --python 3.14
     ```
 
-## 動作を確かめる {#check}
+## 動作を確認する {#check}
 
 === "uv"
 
     ```sh
-    uv run python -c "import mujou; print(mujou.__version__)"  # 0.1.0 のようなバージョンを表示する
+    uv run python -c "import mujou; print(mujou.__version__)"  # バージョン（例: 0.1.0）を表示
     ```
 
 === "pip"
 
     ```sh
-    python -c "import mujou; print(mujou.__version__)"  # 0.1.0 のようなバージョンを表示する
+    python -c "import mujou; print(mujou.__version__)"  # バージョン（例: 0.1.0）を表示
     ```
 
-最初のプログラムは [1. ネットワークを走らせる](tutorial/1-run.md#program) で走らせる。
+最初のプログラムは [1. ネットワークを実行する](tutorial/1-run.md#program) で実行する。

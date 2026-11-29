@@ -79,18 +79,6 @@ Sending `mu` instead of $\mu + r$ is the fixed prediction assumption of predicti
 
 ## Connections and what flows {#messages}
 
-```mermaid
-flowchart LR
-    H1["Host"] -->|"Sample"| I["Input"]
-    I -->|"Activity"| L0["Layer"]
-    L0 -->|"Activity"| L1["Layer"]
-    L1 -->|"Activity"| O["Output"]
-    O -->|"Prediction"| H2["Host"]
-    O -.->|"g_in (back)"| L1
-    L1 -.->|"g_in (back)"| L0
-    L0 -.->|"g_in (Input does not read it)"| I
-```
-
 | Message                                        | Fields                            | Flow                                |
 | ---------------------------------------------- | --------------------------------- | ----------------------------------- |
 | [`pc.msg.Sample`][mujou.pc.msg.Sample]         | `x`, `y`, `mask`, `reset`         | Host → `Input.prev`                 |
@@ -204,14 +192,7 @@ $$W \leftarrow W - \frac{\text{elapsed}}{\tau}\,\nabla \qquad\Longrightarrow\qqu
 
 ## Optimizers {#optimizer}
 
-```mermaid
-flowchart LR
-    S["pc.optim.AdamW(...)<br/>setting, no state"] -->|"bind(params)"| B0["Layer 0: bound optimizer<br/>m, v, c_m, c_v"]
-    S -->|"bind(params)"| B1["Layer 1: bound optimizer<br/>m, v, c_m, c_v"]
-    S -->|"bind(params)"| B2["Output: bound optimizer<br/>m, v, c_m, c_v"]
-```
-
-An optimizer moves the weights as a flow in time, and each step moves it by the `elapsed` seconds the step covers, so how often a node learns does not change how fast its weights move per second.
+An optimizer setting such as `pc.optim.AdamW(...)` holds no state of its own; each layer calls `bind(params)` to create a bound optimizer with its own state (`m`, `v`, `c_m`, `c_v` for `AdamW`). An optimizer moves the weights as a flow in time, and each step moves it by the `elapsed` seconds the step covers, so how often a node learns does not change how fast its weights move per second.
 
 <figure class="mujou-diagram">
 <svg viewBox="0 0 640 220" role="img" aria-label="The mass c_m over time. With τ_m = 0.1 s, c_m = 1 − e^(−t/τ_m). Two steps of 0.05 s and one step of 0.1 s both reach 0.632 at 0.1 s. Counting steps with β fixed for 0.05 s, one step of 0.1 s gives 0.393">

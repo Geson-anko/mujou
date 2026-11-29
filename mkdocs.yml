@@ -118,10 +118,10 @@ plugins:
             Installation: インストール
             How Mujou Works: Mujou の仕組み
             Tutorial: チュートリアル
-            1. Run a Network: 1. ネットワークを走らせる
+            1. Run a Network: 1. ネットワークを実行する
             2. Write a Node: 2. ノードを書く
             3. Test a Node: 3. ノードをテストする
-            4. Learn in a Node: 4. ノードの中で学習する
+            4. Learn in a Node: 4. ノード内で学習する
             5. Learn with PC-ALM: 5. PC-ALM で学習する
             6. Save and Resume: 6. 保存と再開
             Topics: トピック
